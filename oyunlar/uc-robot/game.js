@@ -17,13 +17,13 @@
   const ROLES = ["kor", "sagir", "dilsiz"];
   const RINFO = {
     kor: { name: "BİP", color: 0xff8a2a, css: "#ff8a2a", spawn: [0, 1.25], yaw: 0, pitch: -0.5 },
-    sagir: { name: "ZIP", color: 0x2ad4c4, css: "#2ad4c4", spawn: [-2.1, 0.5], yaw: -Math.PI / 2, pitch: -0.2 },
-    dilsiz: { name: "TIK", color: 0xa66bff, css: "#a66bff", spawn: [2.1, 0.5], yaw: Math.PI / 2, pitch: -0.3 },
+    sagir: { name: "ZIP", color: 0x2ad4c4, css: "#2ad4c4", spawn: [-1.4, 1.3], yaw: -0.82, pitch: -0.35 },
+    dilsiz: { name: "TIK", color: 0xa66bff, css: "#a66bff", spawn: [-1.4, 3.0], yaw: 0, pitch: -0.1 },
   };
   const ROLE_TEXT = {
-    kor: ["🤖📷 BİP — Kameran bozuk!", "Her şeyi gri ve bulanık görüyorsun. <b>Makas eli sadece sende:</b> kabloları kes, düğmelere bas, kolları çek. Chat'ten konuşabilir ve duyabilirsin. Zıp ne derse onu yap!"],
-    sagir: ["🤖🎙️ ZIP — Mikrofonun bozuk!", "<b>Hiçbir şey duymuyorsun</b> (gelen chat mesajlarını göremezsin). Ama her şeyi renkli görürsün ve yazabilirsin. Tık'ın işaretlerine bak, Bip'e ne yapacağını yaz!"],
-    dilsiz: ["🤖🔈 TIK — Hoparlörün bozuk!", "<b>Konuşamazsın</b> (chat yazamazsın). Kitap sende: <b>B</b>. Reaktöre bak, kitaptan çözümü bul, <b>Tab</b>'a basılı tutup işaret diliyle Zıp'a anlat. Renk anlatmak için o renkteki şişeyi Zıp'ın kafasına fırlat!"],
+    kor: ["🤖📷 BİP — Kameran bozuk!", "Reaktörün önünde duruyorsun. Her şeyi gri ve bulanık görüyorsun. <b>Makas eli sadece sende:</b> kabloları kes, düğmelere bas, kolları çek. Chat'ten konuşabilir ve duyabilirsin. Zıp ne derse onu yap!"],
+    sagir: ["🤖🎙️ ZIP — Mikrofonun bozuk!", "Paneli sadece sen renkli görüyorsun. <b>Hiçbir şey duymuyorsun</b> (gelen chat mesajlarını göremezsin) ama yazabilirsin. Paneli ve seri numarasını arkandaki kabinde duran Tık'a yaz, onun işaretlerine bak, Bip'e ne yapacağını söyle!"],
+    dilsiz: ["🤖🔈 TIK — Hoparlörün bozuk!", "Kitap Kabini'ndesin: <b>kontrol panelini göremezsin</b>. Zıp'ın chat'te anlattıklarını oku, kitaptan (<b>B</b>) çözümü bul. <b>Konuşamazsın</b>; <b>Tab</b>'a basılı tutup işaret diliyle Zıp'a anlat. Renk anlatmak için o renkteki şişeyi Zıp'ın kafasına fırlat!"],
   };
   const COLORS = {
     kirmizi: { hex: 0xe0313b, ad: "Kırmızı", css: "#e0313b" },
@@ -56,22 +56,20 @@
     { id: "press", i: "👆", l: "bas" }, { id: "hold", i: "✊", l: "basılı tut" }, { id: "yes", i: "✅", l: "evet" },
     { id: "no", i: "❌", l: "hayır" }, { id: "wait", i: "✋", l: "bekle" }, { id: "shrug", i: "🤷", l: "anlamadım" },
   ];
-  const ITEM_SPOTS = [
-    [-3.35, 0.75, -0.95], [-3.1, 0.75, -0.65], [-2.85, 0.75, -0.95], [-3.25, 0.75, -0.55],
-    [3.35, 0.75, -0.95], [3.1, 0.75, -0.65], [2.85, 0.75, -0.95], [3.25, 0.75, -0.55],
-    [-1.6, 0, 2.6], [1.6, 0, 2.6], [-0.85, 0.9, 0.55], [0.85, 0.9, 0.55],
-  ];
-  // çarpışma kutuları (oyuncular için) ve üst yüzeyler (eşyalar için)
-  const OBST = [
-    { x0: -1.0, x1: 1.0, z0: -0.7, z1: 0.7 },
-    { x0: -3.55, x1: -2.65, z0: -1.1, z1: -0.4 }, { x0: 2.65, x1: 3.55, z0: -1.1, z1: -0.4 },
-    { x0: -5.3, x1: -4.3, z0: -5.1, z1: -4.1 }, { x0: 4.2, x1: 5.2, z0: 4.0, z1: 5.0 }, { x0: -5.3, x1: -4.5, z0: 4.0, z1: 4.8 },
-    { x0: -0.9, x1: 0.9, z0: -6, z1: -4.3 },
-  ];
+  // Kimse yürümez: eşyalar Tık'ın kabinindeki rafta ve Zıp'ın yanındaki rafta durur,
+  // fırlatılınca birkaç saniye sonra kendi yerine döner. Her rafta 6 rengin hepsi var.
+  const SHELF_Y = 0.8;
+  const ITEM_HOMES = [];
+  initItemHomes();
+  function initItemHomes() {
+    const cols = ["kirmizi", "mavi", "sari", "yesil", "beyaz", "siyah"];
+    cols.forEach((c, i) => ITEM_HOMES.push({ color: c, kind: i % 2 ? "tornavida" : "sise", x: i % 2 ? -0.7 : -0.86, y: SHELF_Y, z: 2.75 + Math.floor(i / 2) * 0.25 }));
+    cols.forEach((c, i) => ITEM_HOMES.push({ color: c, kind: i % 2 ? "sise" : "tornavida", x: i % 2 ? -2.18 : -2.42, y: SHELF_Y, z: 1.05 + Math.floor(i / 2) * 0.25 }));
+  }
   const SURF = [
     { x0: -0.65, x1: 0.65, z0: -0.5, z1: 0.5, y: REACTOR_TOP },
     { x0: -1.0, x1: 1.0, z0: -0.7, z1: 0.7, y: 0.9 },
-    { x0: -3.55, x1: -2.65, z0: -1.1, z1: -0.4, y: 0.75 }, { x0: 2.65, x1: 3.55, z0: -1.1, z1: -0.4, y: 0.75 },
+    { x0: -0.98, x1: -0.58, z0: 2.6, z1: 3.45, y: SHELF_Y }, { x0: -2.55, x1: -2.05, z0: 0.9, z1: 1.7, y: SHELF_Y },
     { x0: -5.3, x1: -4.3, z0: -5.1, z1: -4.1, y: 0.8 }, { x0: 4.2, x1: 5.2, z0: 4.0, z1: 5.0, y: 0.8 }, { x0: -5.3, x1: -4.5, z0: 4.0, z1: 4.8, y: 1.3 },
   ];
   const surfaceAt = (x, z, maxY = 99) => { let y = 0; for (const s of SURF) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && s.y <= maxY && s.y > y) y = s.y; return y; };
@@ -249,11 +247,25 @@
     const tableMat = M(0x59647e, { metalness: 0.5 });
     const tTop = box(2.0, 0.08, 1.4, tableMat); tTop.position.set(0, 0.86, 0); scene.add(tTop);
     for (const [x, z] of [[-0.9, -0.6], [0.9, -0.6], [-0.9, 0.6], [0.9, 0.6]]) { const l = box(0.08, 0.82, 0.08, tableMat); l.position.set(x, 0.41, z); scene.add(l); }
-    // yan arabalar (şişe ve tornavidalar burada)
-    for (const x of [-3.1, 3.1]) {
-      const c = box(0.9, 0.06, 0.7, M(0x7a4a2a)); c.position.set(x, 0.72, -0.75); scene.add(c);
-      for (const [dx, dz] of [[-0.4, -0.3], [0.4, -0.3], [-0.4, 0.3], [0.4, 0.3]]) { const l = box(0.05, 0.7, 0.05, M(0x333a48)); l.position.set(x + dx, 0.35, -0.75 + dz); scene.add(l); }
+    // raflar (şişe ve tornavidalar burada): Tık'ın kabininde ve Zıp'ın yanında
+    for (const [x0, x1, z0, z1] of [[-0.98, -0.58, 2.6, 3.45], [-2.55, -2.05, 0.9, 1.7]]) {
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      const c = box(x1 - x0, 0.05, z1 - z0, M(0x7a4a2a)); c.position.set(cx, SHELF_Y - 0.025, cz); scene.add(c);
+      const leg = box(0.08, SHELF_Y - 0.05, 0.08, M(0x333a48)); leg.position.set(cx, (SHELF_Y - 0.05) / 2, cz); scene.add(leg);
+      const foot = box(x1 - x0, 0.04, z1 - z0, M(0x333a48)); foot.position.set(cx, 0.02, cz); scene.add(foot);
     }
+    // Kitap Kabini: Tık burada durur, Zıp'a doğru açık 3 duvarlı kabin
+    const boothMat = M(0x3b2f5a, { roughness: 0.8 });
+    const bBack = box(1.6, 2.3, 0.08, boothMat); bBack.position.set(-1.4, 1.15, 3.7); scene.add(bBack);
+    for (const x of [-2.2, -0.45]) { const w = box(0.08, 2.3, 1.4, boothMat); w.position.set(x, 1.15, 3.0); scene.add(w); }
+    const roof = box(1.85, 0.08, 1.5, boothMat); roof.position.set(-1.33, 2.34, 3.0); scene.add(roof);
+    const sign = canvasTex(512, 96, (x, w, h) => {
+      x.fillStyle = "#1a1230"; x.fillRect(0, 0, w, h);
+      x.font = "bold 54px Segoe UI, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#cbb8ff"; x.fillText("📕 KİTAP KABİNİ", w / 2, h / 2 + 2);
+    });
+    const signM = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.28), new THREE.MeshBasicMaterial({ map: sign.tex }));
+    signM.position.set(-1.33, 2.2, 2.24); signM.rotation.y = Math.PI; scene.add(signM);
+    const signBack = signM.clone(); signBack.rotation.y = 0; signBack.position.z = 2.23; scene.add(signBack);
     // kasalar
     const crateMat = M(0x9a6a3a, { roughness: 0.9 });
     const cr = [[-4.8, 0.4, -4.6, 1.0, 0.8, 1.0], [4.7, 0.4, 4.5, 1.0, 0.8, 1.0], [-4.9, 0.65, 4.4, 0.8, 1.3, 0.8]];
@@ -270,6 +282,14 @@
   const dispPanel = box(1.3, 0.48, 0.06, M(0x22293a, { metalness: 0.5 })); dispPanel.position.set(0, 1.42, -0.56); reactor.add(dispPanel);
   const dispScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.42), new THREE.MeshBasicMaterial({ map: disp.tex }));
   dispScreen.position.set(0, 1.42, -0.525); reactor.add(dispScreen);
+  // Tık paneli göremez: onun ekranında reaktörün üstü ve ekran örtülü
+  const coverMat = M(0x4a4f5e, { roughness: 1 });
+  const cover = new THREE.Group(); cover.visible = false; reactor.add(cover);
+  const coverTop = box(1.36, 0.16, 1.06, coverMat); coverTop.position.set(0, 1.23, 0); cover.add(coverTop);
+  const coverDisp = box(1.32, 0.5, 0.04, coverMat); coverDisp.position.set(0, 1.42, -0.5); cover.add(coverDisp);
+  const coverTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = "#4a4f5e"; x.fillRect(0, 0, w, h); x.font = "bold 34px Segoe UI, sans-serif"; x.textAlign = "center"; x.fillStyle = "#c9cede"; x.fillText("GÖREMİYORSUN", w / 2, 58); x.font = "24px Segoe UI, sans-serif"; x.fillText("Zıp anlatacak", w / 2, 96); });
+  const coverLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshBasicMaterial({ map: coverTex.tex }));
+  coverLabel.rotation.x = -Math.PI / 2; coverLabel.position.set(0, 1.315, 0); cover.add(coverLabel);
   function drawDisplay() {
     const x = disp.ctx, w = 512, h = 200;
     x.fillStyle = "#050806"; x.fillRect(0, 0, w, h);
@@ -679,14 +699,7 @@
     return { s: m.solved ? 1 : 0, l: m.pulled, l2: m.won, k };
   }
   function makeItems() {
-    const spots = shuffle(ITEM_SPOTS);
-    const list = []; let id = 1;
-    for (const color of WIRE_COLORS) for (const kind of ["sise", "tornavida"]) {
-      const s = spots[id - 1];
-      list.push({ id, kind, color, x: s[0], y: s[1], z: s[2], vx: 0, vy: 0, vz: 0, ry: rand(0, 6), holder: "", moving: false, thrower: "", throwAt: 0 });
-      id++;
-    }
-    return list;
+    return ITEM_HOMES.map((h, i) => ({ id: i + 1, kind: h.kind, color: h.color, home: h, x: h.x, y: h.y, z: h.z, vx: 0, vy: 0, vz: 0, ry: rand(0, 6), holder: "", moving: false, thrower: "", throwAt: 0, restT: 0 }));
   }
   function hostNewLevel(level) {
     const serial = "RX-" + "ABCDEFGHKLMNPRSTUVYZ"[ri(20)] + ri(10) + ri(10);
@@ -696,7 +709,7 @@
     const prev = G;
     G = {
       level, serial, ld, mods, strikes: 0, timeLeft: level >= 4 ? 240 : 300, phase: "play",
-      items: prev ? prev.items.map((it) => Object.assign(it, { holder: "", moving: true })) : makeItems(),
+      items: prev ? prev.items.map((it) => Object.assign(it, { holder: "", moving: false, x: it.home.x, y: it.home.y, z: it.home.z, vx: 0, vy: 0, vz: 0, restT: 0 })) : makeItems(),
       eggs: prev ? prev.eggs : [], chicks: prev ? prev.chicks : [],
       chicken: { x: 0.7, y: 0.9, z: 0.6, mode: 0, t: 2, nextSit: 14, tx: 0.7, tz: 0.6, mod: -1, target: "", fx: 0, fy: 0, fz: 0, ft: 0, clT: 6 },
       snapT: 0, idSeq: prev ? prev.idSeq : 100, listenAt: 0, slapAt: {},
@@ -885,8 +898,14 @@
   function hostItems(dt) {
     const t = now();
     for (const it of G.items) {
-      if (it.holder) { const P = poses[it.holder]; it.x = P.x; it.z = P.z; it.y = 1.2; continue; }
-      if (!it.moving) continue;
+      if (it.holder) { const P = poses[it.holder]; it.x = P.x; it.z = P.z; it.y = 1.2; it.restT = 0; continue; }
+      if (!it.moving) {
+        // kimse yürüyemediği için yerde kalan eşya 4 saniye sonra rafına döner
+        const h = it.home;
+        if (Math.hypot(it.x - h.x, it.y - h.y, it.z - h.z) > 0.05) { it.restT += dt; if (it.restT > 4) { it.x = h.x; it.y = h.y; it.z = h.z; it.restT = 0; } }
+        continue;
+      }
+      it.restT = 0;
       const py = it.y;
       it.vy -= 9.8 * dt;
       it.x += it.vx * dt; it.y += it.vy * dt; it.z += it.vz * dt;
@@ -898,7 +917,7 @@
       if (it.y <= sy) {
         it.y = sy;
         if (Math.abs(it.vy) > 1.2) { it.vy = -it.vy * 0.3; it.vx *= 0.6; it.vz *= 0.6; }
-        else { it.vy = 0; it.vx *= 0.8; it.vz *= 0.8; if (Math.hypot(it.vx, it.vz) < 0.15) { it.vx = it.vz = 0; it.moving = false; } }
+        else { const fr = Math.pow(0.8, dt * 60); it.vy = 0; it.vx *= fr; it.vz *= fr; if (Math.hypot(it.vx, it.vz) < 0.15) { it.vx = it.vz = 0; it.moving = false; } }
       }
       const sp = Math.hypot(it.vx, it.vy, it.vz);
       if (sp > 2.5) {
@@ -1147,6 +1166,8 @@
     canvas.style.filter = blind ? "blur(2.2px) contrast(0.8)" : "none";
     for (const l of labels) l.visible = !blind;
     for (const k of ROLES) robots[k].g.visible = k !== r;
+    const noPanel = r === "dilsiz";
+    cover.visible = noPanel; modGroup.visible = !noPanel; dispScreen.visible = !noPanel;
     $("vignette").classList.toggle("hidden", !blind);
     $("deafTag").classList.toggle("hidden", r !== "sagir");
     setDeaf(r === "sagir");
@@ -1154,7 +1175,7 @@
     $("roleTitle").textContent = ROLE_TEXT[r][0]; $("roleTitle").style.color = RINFO[r].css;
     $("roleText").innerHTML = ROLE_TEXT[r][1];
     $("timer").style.display = blind ? "none" : ""; $("strikes").style.display = blind ? "none" : "";
-    const common = "<b>WASD</b> yürü · <b>Fare</b> bak<br><b>Sağ tık</b> şişe/tornavida al · <b>Sol tık</b> fırlat<br><b>T</b> kafaya tokat · <b>M</b> müzik";
+    const common = "Yerinden kıpırdayamazsın · <b>Fare</b> ile etrafına bak<br><b>Sağ tık</b> şişe/tornavida al · <b>Sol tık</b> fırlat<br><b>T</b> kafaya tokat · <b>M</b> müzik";
     const extra = { kor: "<b>Sol tık</b> kes / bas / çek (düğmeyi basılı tutabilirsin)<br><b>Enter</b> konuş", sagir: "<b>Enter</b> konuş (ama kimseyi duyamazsın)", dilsiz: "<b>Tab</b> basılı tut: işaret dili · <b>B</b> kitap" }[r];
     $("help").innerHTML = extra + "<br>" + common;
     if (r !== "dilsiz") closeBook();
@@ -1183,6 +1204,7 @@
     scene.overrideMaterial = null; scene.fog = fogNormal; scene.background = BG; canvas.style.filter = "none";
     for (const l of labels) l.visible = true;
     for (const k of ROLES) robots[k].g.visible = true;
+    cover.visible = false; modGroup.visible = true; dispScreen.visible = true;
     for (const [, it] of itemMeshes) scene.remove(it.g); itemMeshes.clear();
     for (const [, e] of eggMeshes) scene.remove(e); eggMeshes.clear();
     for (const [, c] of chickMeshes) scene.remove(c.g); chickMeshes.clear();
@@ -1201,9 +1223,9 @@
   // ---------- kitap
   const BOOK = [
     ["Giriş", () => `<h2>📕 Reaktör Kurtarma Kitabı</h2>
-      <p>Bu kitap sadece <b>TIK</b>'ta. Sen konuşamazsın! Reaktöre bak, çözümü kitaptan bul ve <b>Zıp</b>'a işaret diliyle anlat (<b>Tab</b>'a basılı tut). Zıp da Bip'e söyler.</p>
+      <p>Bu kitap sadece <b>TIK</b>'ta. Kitap Kabini'nden kontrol panelini <b>göremezsin</b> ve konuşamazsın! <b>Zıp</b> paneli ve seri numarasını chat'e yazar; sen kitaptan çözümü bulup Zıp'a işaret diliyle anlatırsın (<b>Tab</b>'a basılı tut). Zıp da Bip'e söyler.</p>
       <p>🎨 <b>Renk anlatmak için:</b> o renkteki şişeyi ya da tornavidayı <b>sağ tıkla al</b>, Zıp'ın kafasına <b>sol tıkla fırlat</b>!</p>
-      <h3>Seri numarası</h3><p>Reaktörün arkasındaki ekranda yazar (ör. RX-K47). Bazı kurallar seri numarasının <b>son rakamına</b> bakar.</p>
+      <h3>Seri numarası</h3><p>Reaktörün arkasındaki ekranda yazar (ör. RX-K47); Zıp'tan iste. Bazı kurallar seri numarasının <b>son rakamına</b> bakar.</p>
       <h3>Kurallar</h3><ul><li>3 yanlışta reaktör patlar. 💥</li><li>Her şey <b>Bip'in durduğu taraftan</b> bakınca soldan sağa sayılır.</li>
       <li>Modülün köşesindeki lamba yeşil yanınca o modül tamamdır.</li><li>Gıdık bir modülün üstüne oturursa Bip onu tıklayıp kovalamalı. 🐔</li></ul>`],
     ["Kablolar", () => `<h2>✂️ Kablolar</h2><p>Kablolar soldan sağa sayılır (Bip'in tarafından bakınca). Sadece BİR kablo kesilir. Kural listesinde yukarıdan aşağı in, <b>ilk uyan</b> kuralı uygula.</p>
@@ -1347,7 +1369,7 @@
       if (held) { toHost({ t: "throw" }); return; }
       if (!hit) return;
       if (hit.kind === "part") {
-        if (S.myRole !== "kor") { toast("Sadece Bip'in makas eli var!", 1.5); return; }
+        if (S.myRole !== "kor") { if (S.myRole === "sagir") toast("Sadece Bip'in makas eli var!", 1.5); return; }
         if (CL.phase !== "play") return;
         if (hit.part === "button") { me.pressing = hit.mod; toHost({ t: "act", mod: hit.mod, part: "button", kind: "press" }); sfx.click(); }
         else { toHost({ t: "act", mod: hit.mod, part: hit.part, idx: hit.idx, kind: "click" }); if (hit.part === "listen") sfx.click(); }
@@ -1389,48 +1411,18 @@
     toast(`Artık ${RINFO[r].name} robotusun`, 1.5);
   }
 
-  // ---------------------------------------------------------------- hareket & çarpışma
-  function collide(p, r) {
-    for (const o of OBST) {
-      const cx = clamp(p.x, o.x0, o.x1), cz = clamp(p.z, o.z0, o.z1);
-      const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
-      if (d2 < r * r) {
-        if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
-        else { const opts = [[o.x0 - r, p.z, p.x - o.x0], [o.x1 + r, p.z, o.x1 - p.x], [p.x, o.z0 - r, p.z - o.z0], [p.x, o.z1 + r, o.z1 - p.z]]; opts.sort((a, b) => a[2] - b[2]); p.x = opts[0][0]; p.z = opts[0][1]; }
-      }
-    }
-    for (const k of ROLES) {
-      if (k === S.myRole) continue;
-      const P = poses[k], dx = p.x - P.x, dz = p.z - P.z, d = Math.hypot(dx, dz);
-      if (d < 0.6 && d > 1e-4) { p.x = P.x + dx / d * 0.6; p.z = P.z + dz / d * 0.6; }
-    }
-    p.x = clamp(p.x, -5.65, 5.65); p.z = clamp(p.z, -5.65, 5.65);
-  }
+  // ---------------------------------------------------------------- bakış (herkes kendi yerinde durur, yürümek yok)
   const ray = new THREE.Raycaster();
   const hover = { pick: null };
   const CENTER = new THREE.Vector2(0, 0);
   function findPick(o) { while (o) { if (o.userData && o.userData.pick) return o.userData.pick; o = o.parent; } return null; }
   function updateLocal(dt, t) {
-    const canMove = me.locked && !me.menuOpen && CL.phase !== "boom";
-    if (canMove) {
-      let mx = 0, mz = 0;
-      if (keys.w || keys.arrowup) mz -= 1; if (keys.s || keys.arrowdown) mz += 1;
-      if (keys.a || keys.arrowleft) mx -= 1; if (keys.d || keys.arrowright) mx += 1;
-      const len = Math.hypot(mx, mz);
-      if (len) {
-        mx /= len; mz /= len;
-        const sp = 2.2 * dt, c = Math.cos(me.yaw), s = Math.sin(me.yaw);
-        me.x += (mx * c + mz * s) * sp; me.z += (-mx * s + mz * c) * sp;
-        me.walk += dt * 9;
-      }
-      collide(me, 0.32);
-    }
+    const sp0 = RINFO[S.myRole].spawn; me.x = sp0[0]; me.z = sp0[1];
     const P = poses[S.myRole]; P.x = me.x; P.z = me.z; P.yaw = me.yaw; P.pitch = me.pitch;
     if (t - me.lastPoseSent > 0.08) { me.lastPoseSent = t; share({ t: "pose", r: S.myRole, x: r2(me.x), z: r2(me.z), yaw: r2(me.yaw), pitch: r2(me.pitch) }); }
     // kamera
     let eyeY = 1.68, roll = 0;
     if (CL.phase === "boom") { eyeY = 0.35; roll = 0.9; }
-    else if (me.walk) eyeY += Math.sin(me.walk) * 0.02;
     me.shake = Math.max(0, me.shake - dt);
     const sh = me.shake * 0.06;
     camera.position.set(me.x + (Math.random() - 0.5) * sh, eyeY + (Math.random() - 0.5) * sh, me.z + (Math.random() - 0.5) * sh);
