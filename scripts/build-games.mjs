@@ -44,6 +44,7 @@ await copyStaticGame("in-a-space");
 await copyStaticGame("in-a-space-2");
 await copyStaticGame("kayip-odalar");
 await copyStaticGame("vipend-3d");
+await copyStaticGame("uc-robot");
 await copyRobotAvcisi();
 await copyStaticProject("sesli-parti");
 console.log("[build-games] all games ready");

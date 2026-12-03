@@ -27,7 +27,7 @@ const voiceRooms = new Map();
 const siyahAdamRooms = new Map();
 const sesliPartiRooms = new Map();
 const yarisSehriWorlds = new Map();
-const games = ["annenden-kac", "bardak", "essiz-zindan", "skeleton-wars", "rhgpo", "siyah-adam", "birlesim-arenasi", "vale", "robot-avcisi", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "space-arena", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city", "ejderha-ucus", "karanlik-labirent", "in-a-space", "in-a-space-2", "kayip-odalar", "vipend-3d"];
+const games = ["annenden-kac", "bardak", "essiz-zindan", "skeleton-wars", "rhgpo", "siyah-adam", "birlesim-arenasi", "vale", "robot-avcisi", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "space-arena", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city", "ejderha-ucus", "karanlik-labirent", "in-a-space", "in-a-space-2", "kayip-odalar", "vipend-3d", "uc-robot"];
 const baseValues = {
   "annenden-kac": 128,
   bardak: 96,
@@ -56,6 +56,7 @@ const baseValues = {
   "in-a-space-2": 175,
   "kayip-odalar": 145,
   "vipend-3d": 138,
+  "uc-robot": 150,
 };
 const averagePlayMinutes = {
   "annenden-kac": 6,
@@ -85,6 +86,7 @@ const averagePlayMinutes = {
   "in-a-space-2": 90,
   "kayip-odalar": 25,
   "vipend-3d": 20,
+  "uc-robot": 15,
 };
 const voteOptionIds = ["uzay-yarisi", "market-savasi", "okul-gorevi"];
 
@@ -1103,6 +1105,156 @@ function leaveKaranlikRoom(socket) {
   }
 }
 
+// --- Üç Robot: Reaktör Krizi (oyunlar/uc-robot) ---
+// 3 kişilik co-op: kör robot (keser), sağır robot (görür, konuşur), dilsiz robot
+// (kitabı okur, el hareketi yapar). Sunucu sadece oda + rol + aktarma yapar;
+// oyun mantığı odayı kuranın (host) tarayıcısında çalışır.
+const ucRobotRooms = new Map();
+const UC_ROLES = ["kor", "sagir", "dilsiz"];
+const UC_MAX_PLAYERS = 3;
+
+const ucRobotSocketServer = new WebSocketServer({ noServer: true, maxPayload: 16384 });
+ucRobotSocketServer.on("connection", (socket) => {
+  socket.ucrId = "";
+  socket.ucrRoom = "";
+  socket.ucrWindowAt = 0;
+  socket.ucrWindowCount = 0;
+  socket.on("message", (raw) => {
+    if (raw.length > 12000) return;
+    const now = Date.now();
+    if (now - socket.ucrWindowAt > 1000) {
+      socket.ucrWindowAt = now;
+      socket.ucrWindowCount = 0;
+    }
+    socket.ucrWindowCount += 1;
+    if (socket.ucrWindowCount > 60) return;
+    let message;
+    try {
+      message = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
+    const type = message?.type;
+    if (type === "create") createUcRobotRoom(socket, message);
+    else if (type === "join") joinUcRobotRoom(socket, message);
+    else if (type === "role") setUcRobotRole(socket, message);
+    else if (type === "start") startUcRobot(socket);
+    else if (type === "to-lobby") backUcRobotLobby(socket);
+    else if (type === "to-host") forwardUcRobot(socket, message, "to-host");
+    else if (type === "broadcast") forwardUcRobot(socket, message, "broadcast");
+    else if (type === "share") forwardUcRobot(socket, message, "share");
+    else if (type === "leave") leaveUcRobotRoom(socket);
+  });
+  socket.on("close", () => leaveUcRobotRoom(socket));
+});
+
+function sendUcRobot(socket, payload) {
+  if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(payload));
+}
+
+function broadcastUcRobotLobby(room) {
+  const payload = {
+    type: "lobby",
+    code: room.code,
+    host: room.hostId,
+    phase: room.phase,
+    players: [...room.players.values()].map((p) => ({ id: p.id, nickname: p.nickname, role: p.role })),
+  };
+  for (const p of room.players.values()) sendUcRobot(p.socket, payload);
+}
+
+function enterUcRobotRoom(socket, room, message) {
+  leaveUcRobotRoom(socket);
+  const id = createRecordId("ur");
+  room.players.set(id, { id, socket, nickname: safeText(message.nickname, 14) || "Robot", role: "" });
+  if (!room.hostId) room.hostId = id;
+  socket.ucrId = id;
+  socket.ucrRoom = room.code;
+  sendUcRobot(socket, { type: "joined", code: room.code, id, host: room.hostId });
+  broadcastUcRobotLobby(room);
+}
+
+function createUcRobotRoom(socket, message) {
+  let code = createKaranlikCode();
+  while (ucRobotRooms.has(code)) code = createKaranlikCode();
+  const room = { code, hostId: "", phase: "lobby", players: new Map() };
+  ucRobotRooms.set(code, room);
+  enterUcRobotRoom(socket, room, message);
+}
+
+function joinUcRobotRoom(socket, message) {
+  const code = safeText(message.code, 8).toUpperCase();
+  const room = ucRobotRooms.get(code);
+  if (!room) return sendUcRobot(socket, { type: "error", code: "room-not-found" });
+  if (room.players.size >= UC_MAX_PLAYERS) return sendUcRobot(socket, { type: "error", code: "room-full" });
+  if (room.phase !== "lobby") return sendUcRobot(socket, { type: "error", code: "in-game" });
+  enterUcRobotRoom(socket, room, message);
+}
+
+function setUcRobotRole(socket, message) {
+  const room = ucRobotRooms.get(socket.ucrRoom);
+  const player = room?.players.get(socket.ucrId);
+  if (!room || !player || room.phase !== "lobby") return;
+  const role = UC_ROLES.includes(message.role) ? message.role : "";
+  if (role && [...room.players.values()].some((p) => p.id !== player.id && p.role === role)) return;
+  player.role = role;
+  broadcastUcRobotLobby(room);
+}
+
+function startUcRobot(socket) {
+  const room = ucRobotRooms.get(socket.ucrRoom);
+  if (!room || room.hostId !== socket.ucrId || room.phase !== "lobby") return;
+  const roles = new Set([...room.players.values()].map((p) => p.role).filter(Boolean));
+  if (room.players.size !== UC_MAX_PLAYERS || roles.size !== UC_MAX_PLAYERS) return;
+  room.phase = "play";
+  broadcastUcRobotLobby(room);
+}
+
+function backUcRobotLobby(socket) {
+  const room = ucRobotRooms.get(socket.ucrRoom);
+  if (!room || room.hostId !== socket.ucrId) return;
+  room.phase = "lobby";
+  broadcastUcRobotLobby(room);
+}
+
+// to-host: oyuncu -> host, broadcast: host -> herkes, share: herkes -> diğerleri
+function forwardUcRobot(socket, message, kind) {
+  const room = ucRobotRooms.get(socket.ucrRoom);
+  if (!room || !room.players.has(socket.ucrId) || room.phase !== "play") return;
+  if (kind === "broadcast" && room.hostId !== socket.ucrId) return;
+  const payload = { type: kind, from: socket.ucrId, data: message.data };
+  for (const p of room.players.values()) {
+    if (p.id === socket.ucrId) continue;
+    if (kind === "to-host" && p.id !== room.hostId) continue;
+    sendUcRobot(p.socket, payload);
+  }
+}
+
+function leaveUcRobotRoom(socket) {
+  const room = ucRobotRooms.get(socket.ucrRoom);
+  const id = socket.ucrId;
+  socket.ucrId = "";
+  socket.ucrRoom = "";
+  if (!room || !id) return;
+  room.players.delete(id);
+  if (room.players.size === 0) {
+    ucRobotRooms.delete(room.code);
+    return;
+  }
+  // Oyun host'un tarayıcısında yaşadığı için host çıkınca oda kapanır.
+  if (room.hostId === id) {
+    for (const p of room.players.values()) {
+      sendUcRobot(p.socket, { type: "closed" });
+      p.socket.ucrId = "";
+      p.socket.ucrRoom = "";
+    }
+    ucRobotRooms.delete(room.code);
+    return;
+  }
+  if (room.phase === "play") room.phase = "lobby";
+  broadcastUcRobotLobby(room);
+}
+
 function createIsinCode() {
   const bytes = randomBytes(6);
   let code = "";
@@ -1489,6 +1641,12 @@ server.on("upgrade", (request, socket, head) => {
   if (pathname === "/karanlik-labirent") {
     karanlikLabirentSocketServer.handleUpgrade(request, socket, head, (ws) => {
       karanlikLabirentSocketServer.emit("connection", ws, request);
+    });
+    return;
+  }
+  if (pathname === "/uc-robot") {
+    ucRobotSocketServer.handleUpgrade(request, socket, head, (ws) => {
+      ucRobotSocketServer.emit("connection", ws, request);
     });
     return;
   }
