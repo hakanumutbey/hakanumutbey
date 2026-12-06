@@ -595,6 +595,18 @@ const PC_DOWNLOADS_READY = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saat
 
 // Yayından kaldırılan oyunlar: kartta "Çok yakında" yazar, oynanamaz/indirilemez (Hakan, 2026-12-06).
 const COMING_SOON_SLUGS = new Set(["uc-robot", "in-a-space-3"]);
+
+// Oyun vitrini kategori çipleri (renderGameFilters / gameCategories).
+const GAME_CATEGORIES = [
+  ["tumu", "Tümü"],
+  ["pc", "💻 Bilgisayar"],
+  ["3d", "3D"],
+  ["cok", "Çok oyunculu"],
+  ["aksiyon", "Aksiyon"],
+  ["macera", "Macera"],
+  ["yaris", "Yarış & Uçuş"],
+  ["zeka", "Bulmaca & Kurma"],
+];
 for (const game of games) {
   if (!COMING_SOON_SLUGS.has(game.slug)) continue;
   game.comingSoon = true;
@@ -1221,6 +1233,7 @@ document.querySelector("#app").innerHTML = `
           <p class="eyebrow">Oyun vitrini</p>
           <h2 id="games-title">Oyunun üstüne bas, hemen oyna.</h2>
         </div>
+        ${renderGameFilters()}
         <div class="game-grid">
           ${renderGameCards()}
         </div>
@@ -1473,97 +1486,11 @@ document.querySelector("#app").innerHTML = `
 
 
 
-    <section class="section badges-section" id="rozetler" aria-labelledby="badges-title">
-      <div class="section-heading">
-        <p class="eyebrow">Görevler ve rozetler</p>
-        <h2 id="badges-title">Bugünün rozetleri her gün değişir.</h2>
-        <p class="section-note">
-          ${dailyBadgeDateLabel()} için seçilen rozetler üstte görünür; yarın yeni görevler gelir.
-        </p>
-      </div>
-      <div class="badge-grid" data-badge-grid>
-        ${renderBadges()}
-      </div>
-    </section>
-
-    <section class="section photos-section" id="fotolar" aria-labelledby="photos-title">
-      <div class="section-heading">
-        <p class="eyebrow">Oyun fotoğrafları</p>
-        <h2 id="photos-title">Oyunlarda fotoğraf çekme tuşu: Ö.</h2>
-        <p class="section-note">Oyun ekranının sağ altındaki rozet sana tuşu hatırlatır; çekilen fotoğraflar burada ve oyun detayında görünür.</p>
-      </div>
-      <div data-weekly-photo>
-        ${renderWeeklyPhoto()}
-      </div>
-      <div class="filter-bar" aria-label="Fotoğraf filtreleri">
-        ${renderPhotoFilters()}
-      </div>
-      <div class="photo-grid" data-photo-grid>
-        ${renderPhotoGallery()}
-      </div>
-    </section>
-
-    <section class="section community-section" id="topluluk" aria-labelledby="community-title">
-      <div class="section-heading">
-        <p class="eyebrow">Topluluk</p>
-        <h2 id="community-title">Yorumlar, oylamalar ve etkinlikler.</h2>
-        <p class="section-note">Yeni oyun fikrine oy ver, son yorumları gör, mikrofonunu test et ve topluluk etkinliklerini takip et.</p>
-      </div>
-      <div data-community-hub>
-        ${renderCommunityHub()}
-      </div>
-    </section>
-
-    <section class="section report-section" id="sikayet" aria-labelledby="report-title">
-      <div class="section-heading">
-        <p class="eyebrow">Kullanıcı Şikayet Et</p>
-        <h2 id="report-title">Kurala uymayan kullanıcıyı yöneticiye bildir.</h2>
-        <p class="section-note">Kullanıcıyı ara, seç ve şikayet notunu yaz. Şikayetin kaydedilir ve incelenir.</p>
-      </div>
-      <div class="report-panel">
-        <input data-report-search maxlength="40" placeholder="Kullanıcı ara (rumuz veya isim)" />
-        <ul class="report-results" data-report-results></ul>
-        <form class="report-form" data-report-form>
-          <p class="report-selected" data-report-selected>Şikayet etmek için listeden bir kullanıcı seç.</p>
-          <label>
-            Adın
-            <input name="reporterName" maxlength="40" placeholder="Adın veya rumuzun" />
-          </label>
-          <label>
-            Şikayet notu
-            <textarea name="note" maxlength="300" required placeholder="Ne oldu? Kısaca anlat"></textarea>
-          </label>
-          <button class="button primary" type="submit">Şikayeti Gönder</button>
-          <p class="form-status" data-report-status aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
 
 
-    <section class="section guestbook-section" id="defter" aria-labelledby="guestbook-title">
-      <div class="section-heading">
-        <p class="eyebrow">Ziyaretçi defteri</p>
-        <h2 id="guestbook-title">Arkadaşların kısa mesaj bırakabilir.</h2>
-        <p class="section-note">Mesajlar herkese açık görünür; kısa, nazik ve oyunlarla ilgili yazmak en iyisi.</p>
-      </div>
-      <div class="guestbook-layout">
-        <form class="guestbook-form" data-guestbook-form>
-          <label>
-            İsim
-            <input name="name" maxlength="32" placeholder="Adın" autocomplete="name" />
-          </label>
-          <label>
-            Mesaj
-            <textarea name="message" maxlength="180" required placeholder="Site veya oyunlar hakkında kısa mesaj"></textarea>
-          </label>
-          <button class="button primary" type="submit">Deftere ekle</button>
-          <p class="form-status" data-guestbook-status aria-live="polite"></p>
-        </form>
-        <div class="guestbook-list" data-guestbook-list>
-          ${renderGuestbook()}
-        </div>
-      </div>
-    </section>
+
+
+
 
     <section class="section upcoming-section" id="yakinda" aria-labelledby="upcoming-title">
       <div class="section-heading">
@@ -2659,7 +2586,7 @@ function renderGameCard(game, index) {
     : renderPlayAction(game, "play-link", "Oyunu aç");
 
   return `
-    <article class="game-card${removal ? " is-removed" : ""}">
+    <article class="game-card${removal ? " is-removed" : ""}" data-game-cats="${gameCategories(game).join(" ")}">
       <div class="game-card-inner">
         <button class="game-card-link" type="button" data-game-open="${game.slug}" aria-label="${game.title} detaylarını aç">
           <div class="game-media">${media}${renderNewBadge(game)}</div>
@@ -2715,6 +2642,37 @@ function renderCommunityGameCards() {
 
 function renderGameCards() {
   return games.map(renderGameCard).join("") + renderCommunityGameCards();
+}
+
+// Oyun vitrini filtresi: her kartın kategorileri tür, açıklama ve indirme bilgisinden çıkar.
+function gameCategories(game) {
+  const type = game.type || "";
+  const text = `${type} ${game.description || ""}`;
+  const cats = ["tumu"];
+  if (game.download) cats.push("pc");
+  if (/3D/.test(type)) cats.push("3d");
+  if (/Çok Oyunculu|Co-op|Parti|Sosyal|Arena/i.test(type) || /arkadaş|party kod|parti kod|çok oyunculu|online/i.test(text)) cats.push("cok");
+  if (/Aksiyon|Savaş|Dövüş|FPS|Arena|Hayatta|Zindan/i.test(type)) cats.push("aksiyon");
+  if (/Macera|Kaçış|Hikâye|Dedektif|Korku/i.test(type)) cats.push("macera");
+  if (/Yarış|Araba|Uçuş|Deniz/i.test(type)) cats.push("yaris");
+  if (/Bulmaca|Simülasyon|Şehir|Fizik|Çıkarım/i.test(type)) cats.push("zeka");
+  return cats;
+}
+
+function renderGameFilters() {
+  const counts = Object.fromEntries(GAME_CATEGORIES.map(([id]) => [id, games.filter((game) => gameCategories(game).includes(id)).length]));
+  const chips = GAME_CATEGORIES.filter(([id]) => counts[id] > 0)
+    .map(([id, label]) => `<button class="game-filter-chip${id === "tumu" ? " is-active" : ""}" type="button" data-game-filter="${id}" aria-pressed="${id === "tumu"}">${label}<small>${counts[id]}</small></button>`)
+    .join("");
+  return `
+    <div class="game-filters" role="search">
+      <div class="game-filter-chips" aria-label="Oyun kategorileri">${chips}</div>
+      <label class="game-search">
+        <span aria-hidden="true">🔍</span>
+        <input type="search" data-game-search placeholder="Oyun ara…" aria-label="Oyun ara" autocomplete="off" />
+      </label>
+    </div>
+    <p class="game-filter-empty" data-game-filter-empty hidden>Bu aramayla eşleşen oyun yok.</p>`;
 }
 
 function renderProjectCard(project) {

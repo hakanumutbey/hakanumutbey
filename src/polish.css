@@ -528,27 +528,112 @@ button:focus-visible {
 /* ---------- Kaydırınca belirme (sadece destekleyen tarayıcılarda) ---------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .section-heading,
-    .game-card,
-    .launcher-game-card,
-    .daily-game-card,
-    .badge-card,
-    .photo-card,
-    .community-panel,
-    .studio-panel,
-    .mobile-status-card,
-    .announcement-card {
-      animation: pz-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-
     .section-heading h2::after {
       animation: pz-line linear both;
       animation-timeline: view();
       animation-range: entry 20% cover 30%;
     }
   }
+}
+
+/* ---------- Kaydırınca belirme (polish.js addScrollReveal, tüm tarayıcılar) ---------- */
+.pz-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s var(--pz-ease), transform 0.7s var(--pz-ease);
+}
+
+.pz-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Oyun vitrini: kategori çipleri + arama ---------- */
+.game-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.game-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.game-filter-chip small {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+.game-filter-chip:hover {
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+
+.game-filter-chip.is-active {
+  color: #03121a;
+  border-color: transparent;
+  background: linear-gradient(120deg, var(--cyan), var(--green));
+}
+
+.game-filter-chip.is-active small {
+  opacity: 0.75;
+}
+
+.game-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(100%, 260px);
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.game-search:focus-within {
+  border-color: var(--cyan);
+}
+
+.game-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+}
+
+.game-card.is-filtered-out {
+  display: none !important;
+}
+
+.game-filter-empty {
+  margin: 8px 0 0;
+  color: var(--muted, rgba(255, 255, 255, 0.6));
 }
 
 /* ---------- Animasyonlar ---------- */

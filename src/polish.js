@@ -3,7 +3,6 @@
 
 const SECTION_GROUPS = [
   ["Oyna", [["oyunlar", "Oyun vitrini"], ["launcher", "Launcher"], ["fragman", "Fragman"]]],
-  ["Topluluk", [["topluluk", "Topluluk"], ["rozetler", "Rozetler"], ["fotolar", "Fotoğraflar"], ["defter", "Ziyaretçi defteri"], ["sikayet", "Şikâyet"]]],
   ["Stüdyo", [["haberler", "Haberler"], ["yakinda", "Yakında"]]],
   ["Ben", [["hakkimda", "Hakkımda"], ["ozgecmis", "Özgeçmiş"], ["hesap", "Hesap"]]],
 ];
@@ -126,6 +125,74 @@ function addCardGlow() {
   );
 }
 
+// Oyun vitrini: kategori çipleri + arama. Kartlar yeniden çizilince filtre yeniden uygulanır.
+function addGameFilters() {
+  const grid = document.querySelector(".game-grid");
+  const chips = document.querySelectorAll("[data-game-filter]");
+  const search = document.querySelector("[data-game-search]");
+  const empty = document.querySelector("[data-game-filter-empty]");
+  if (!grid || !chips.length) return;
+  let category = "tumu";
+  let query = "";
+  const norm = (value) => value.toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+  const apply = () => {
+    let shown = 0;
+    grid.querySelectorAll(".game-card").forEach((card) => {
+      const cats = (card.dataset.gameCats || "tumu").split(" ");
+      const match = cats.includes(category) && (!query || norm(card.textContent).includes(query));
+      card.classList.toggle("is-filtered-out", !match);
+      if (match) shown += 1;
+    });
+    if (empty) empty.hidden = shown > 0;
+  };
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      category = chip.dataset.gameFilter;
+      chips.forEach((other) => {
+        const active = other === chip;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      apply();
+    });
+  });
+  search?.addEventListener("input", () => {
+    query = norm(search.value);
+    apply();
+  });
+  new MutationObserver(apply).observe(grid, { childList: true });
+}
+
+// Aşağı kaydırdıkça bölümler ve oyun kartları yumuşakça kayarak belirir.
+function addScrollReveal() {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const targets = [
+    ...document.querySelectorAll("main > section.section, .game-grid > .game-card, .site-footer"),
+  ].filter((element) => element.getBoundingClientRect().top > window.innerHeight * 0.9);
+  const observer = new IntersectionObserver(
+    (entries) => {
+      let batch = 0;
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const element = entry.target;
+        if (element.classList.contains("game-card")) element.style.transitionDelay = `${(batch++ % 6) * 70}ms`;
+        element.classList.add("is-in");
+        observer.unobserve(element);
+        setTimeout(() => {
+          element.classList.remove("pz-reveal", "is-in");
+          element.style.transitionDelay = "";
+        }, 1200);
+      });
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  targets.forEach((element) => {
+    element.classList.add("pz-reveal");
+    observer.observe(element);
+  });
+}
+
 function initPolish() {
   try {
     const header = document.querySelector("[data-header]");
@@ -133,6 +200,8 @@ function initPolish() {
     addScrollChrome();
     watchActiveSection();
     addCardGlow();
+    addGameFilters();
+    addScrollReveal();
   } catch (error) {
     console.warn("polish:", error);
   }
