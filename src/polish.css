@@ -338,6 +338,21 @@
   cursor: not-allowed;
 }
 
+.coming-soon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 196, 0, 0.45) !important;
+  border-radius: 8px;
+  color: #ffc400 !important;
+  background: rgba(255, 196, 0, 0.12) !important;
+  font-weight: 900;
+  cursor: not-allowed;
+}
+
 .download-note {
   grid-column: 1 / -1;
   margin: 0;

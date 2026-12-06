@@ -592,6 +592,15 @@ const PC_DOWNLOADS_READY = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saat
   }
 }
 
+// Yayından kaldırılan oyunlar: kartta "Çok yakında" yazar, oynanamaz/indirilemez (Hakan, 2026-12-06).
+const COMING_SOON_SLUGS = new Set(["uc-robot", "in-a-space-3"]);
+for (const game of games) {
+  if (!COMING_SOON_SLUGS.has(game.slug)) continue;
+  game.comingSoon = true;
+  delete game.download;
+  game.status = "Çok yakında";
+}
+
 const NEW_GAME_SLUGS = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saati","ultimate-car-drive", "uc-topragin-atesi", "in-a-space-2", "in-a-space","kayip-odalar", "vipend-3d", "karanlik-labirent", "ejderha-ucus", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city"]);
 /** Only games the Birleşim Arenası client actually implements. */
 const FUSION_GAME_SLUGS = new Set([
@@ -1956,6 +1965,7 @@ function renderLauncherMissions() {
 }
 
 function renderNewBadge(game) {
+  if (game.comingSoon) return '<span class="new-badge">ÇOK YAKINDA</span>';
   const pc = game.download ? '<span class="pc-badge">💻 Bilgisayar</span>' : "";
   return (NEW_GAME_SLUGS.has(game.slug) ? '<span class="new-badge">YENİ</span>' : "") + pc;
 }
@@ -1971,6 +1981,9 @@ function isPhoneOrTablet() {
 // İndirilen (Godot) oyunlarda "Oyna" yerine "İndir" çıkar; zip tek dosyada her şeyi taşır.
 // Telefon ve tablette indirme yerine "Mobilde oynanmaz" yazar.
 function renderPlayAction(game, className, label, extraAttrs = "") {
+  if (game.comingSoon) {
+    return `<span class="${className} coming-soon-link" aria-disabled="true">⏳ Çok yakında</span>`;
+  }
   if (game.download && isPhoneOrTablet()) {
     return `<span class="${className} no-mobile-link" aria-disabled="true">📵 Mobilde oynanmaz</span>`;
   }
@@ -1982,7 +1995,8 @@ function renderPlayAction(game, className, label, extraAttrs = "") {
 }
 
 function getDailyGame() {
-  return games[hashString(`${dailyBadgeKey()}:daily-game`) % games.length];
+  const playable = games.filter((game) => !game.comingSoon);
+  return playable[hashString(`${dailyBadgeKey()}:daily-game`) % playable.length];
 }
 
 function renderDailyGame() {

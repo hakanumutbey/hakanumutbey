@@ -210,6 +210,13 @@ const server = createServer(async (request, response) => {
       await handleApi(request, response);
       return;
     }
+    // Yayından kaldırılan oyunlar ("Çok yakında"): sayfa ve indirme ana sayfaya döner.
+    const requestPath = request.url.split("?")[0];
+    if (/^\/oyunlar\/(uc-robot|in-a-space-3)(\/|$)/.test(requestPath) || requestPath === "/indir/in-a-space-3.zip") {
+      response.writeHead(302, { Location: "/#oyunlar" });
+      response.end();
+      return;
+    }
     await serveStatic(request, response);
   } catch (error) {
     response.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
