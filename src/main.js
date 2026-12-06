@@ -2860,7 +2860,7 @@ function renderGameCard(game, index) {
               <span>${game.type}</span>
               <span>${game.status}</span>
               <span>${game.mobileStatus}</span>
-              <span class="updated-chip">Yeni: ${extra.lastUpdated}</span>
+              <span class="updated-chip">${game.comingSoon ? "Yakında geri dönecek" : `Yeni: ${extra.lastUpdated}`}</span>
               ${renderGamepadBadge(game)}
             </div>
             <h3>${game.title}</h3>
