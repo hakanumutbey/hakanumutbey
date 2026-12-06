@@ -1,3 +1,4 @@
+import "./intro.js";
 import "./styles.css";
 import "./polish.css";
 import "./polish.js";
@@ -844,18 +845,6 @@ const badgeDefinitions = [
     isUnlocked: (state) => Boolean(state.launcherOpened),
   },
   {
-    id: "bot-chat",
-    title: "HakoBot Sohbetçisi",
-    description: "HakoBot ile yazılı sohbet ettin.",
-    isUnlocked: (state) => (Number(state.botMessages) || 0) > 0,
-  },
-  {
-    id: "click-master",
-    title: "Kare Ustası",
-    description: "1 dakikalık kare oyununda skor yaptın.",
-    isUnlocked: (state) => (Number(state.clickGameBest) || 0) > 0,
-  },
-  {
     id: "hako-striker",
     title: "Hako Vurucu",
     description: "Hako Vuruş arenasına girdin.",
@@ -923,12 +912,6 @@ const dailyBadgePool = [
     title: "Fragman Saati",
     description: "HAKO ROCKS fragmanını oynat ve bugünün sahne rozetini al.",
     isUnlocked: (state) => Boolean(state.trailerPlayed),
-  },
-  {
-    id: "daily-mobile",
-    title: "Mobil Oyuncu",
-    description: "Mobil oyun modu bölümünü keşfet ve oyunları telefona hazır gör.",
-    isUnlocked: (state) => Boolean(state.visitedAt),
   },
   {
     id: "daily-collector",
@@ -1198,10 +1181,9 @@ document.querySelector("#app").innerHTML = `
     <nav class="nav" aria-label="Ana menü">
       <a href="#oyunlar">Oyunlar</a>
       <a href="#launcher">Launcher</a>
-      <a href="#bot">HakoBot</a>
-      <a href="#pulse">Pulse</a>
-      <a href="#mini-oyun">Mini oyun</a>
-      <a href="#canli">Canlı</a>
+      <a href="#fragman">Fragman</a>
+      <a href="#haberler">Haberler</a>
+      <a href="#hesap">Hesap</a>
     </nav>
     <button class="nav-sound" type="button" data-sound-toggle aria-pressed="${soundEnabled ? "true" : "false"}">
       Ses: ${soundEnabled ? "Açık" : "Kapalı"}
@@ -1222,8 +1204,7 @@ document.querySelector("#app").innerHTML = `
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-random-game>Rastgele oyun</button>
-            <a class="button secondary" href="#launcher">Launcher'ı aç</a>
-            <a class="button secondary" href="#bot">HakoBot'a sor</a>
+            <a class="button secondary" href="#fragman">Fragmanı izle</a>
           </div>
           ${isPhoneOrTablet() ? "" : `<div class="download-strip" aria-label="Bilgisayar oyunları">
             <span class="download-strip-label">💻 Bilgisayara indir</span>
@@ -1231,8 +1212,8 @@ document.querySelector("#app").innerHTML = `
           </div>`}
         </div>
         <aside class="hero-panel" aria-label="Stüdyo özeti">
-          <strong>${games.length} oyun</strong>
-          <span>Tek domain altında yayında</span>
+          <strong>${games.filter((game) => !game.comingSoon).length} oyun</strong>
+          <span>Tarayıcıda ve bilgisayarda</span>
         </aside>
       </div>
       <div class="hero-games games-section" id="oyunlar" aria-labelledby="games-title">
@@ -1250,16 +1231,6 @@ document.querySelector("#app").innerHTML = `
       ${renderDailyGame()}
     </section>
 
-    <section class="section" id="yaris-sezon" aria-labelledby="season-title">
-      <div class="section-heading">
-        <p class="eyebrow">Hakorocks Studio</p>
-        <h2 id="season-title">Sezon Tablosu</h2>
-        <p class="section-note">Her sezon 7 gün sürer; sırası gelen oyunun temasında en iyi olan ilk 3 oyuncu altın ödül kapar.</p>
-      </div>
-      <div data-season-panel>
-        ${renderYarisSeason()}
-      </div>
-    </section>
 
     <section class="section launcher-section" id="launcher" aria-labelledby="launcher-title">
       <div class="section-heading">
@@ -1274,58 +1245,9 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
-    <section class="section bot-section" id="bot" aria-labelledby="bot-title">
-      <div class="section-heading">
-        <p class="eyebrow">HakoBot</p>
-        <h2 id="bot-title">Siteyle ilgili soru sorabileceğin yazılı bot.</h2>
-        <p class="section-note">
-          Oyunlar, launcher, rozetler, fotoğraflar, mini oyun, yayın durumu veya aklına gelen basit sorular için yaz.
-        </p>
-      </div>
-      <div data-hakobot-panel>
-        ${renderHakoBotChat()}
-      </div>
-    </section>
 
-    <section class="section pulse-section" id="pulse" aria-labelledby="pulse-title">
-      <div class="section-heading">
-        <p class="eyebrow">Studio Pulse</p>
-        <h2 id="pulse-title">Sitenin canlı enerjisi tek panelde.</h2>
-        <p class="section-note">
-          Oyun önerisi, görev akışı, bot hareketi ve mini oyun hazırlığı burada canlı bir stüdyo ekranı gibi görünür.
-        </p>
-      </div>
-      <div data-pulse-panel>
-        ${renderStudioPulse()}
-      </div>
-    </section>
 
-    <section class="section click-game-section" id="mini-oyun" aria-labelledby="click-game-title">
-      <div class="section-heading">
-        <p class="eyebrow">Mini oyun</p>
-        <h2 id="click-game-title">1 dakikada kareye kaç kez basabilirsin?</h2>
-        <p class="section-note">
-          Süre başlayınca ortadaki kareye hızlıca bas. 60 saniye bitince skorunu liderlik tablosuna gönder.
-        </p>
-      </div>
-      <div data-click-game-panel>
-        ${renderClickGame()}
-      </div>
-    </section>
 
-    <section class="section spotlight-section" id="birlesim" aria-labelledby="spotlight-title">
-      <div class="section-heading">
-        <p class="eyebrow">Günün büyük modu</p>
-        <h2 id="spotlight-title">Bugün iki oyun birleşiyor.</h2>
-        <p class="section-note">
-          Birinci oyundan ana hedefin yarısı, ikinci oyundan özel kuralın yarısı alınır.
-          24 saat sonra yeni birleşim gelir.
-        </p>
-      </div>
-      <div data-spotlight-panel>
-        ${renderFusionSpotlight()}
-      </div>
-    </section>
 
     <section class="section intro-section" id="hakkimda" aria-labelledby="about-title">
       <div class="section-heading">
@@ -1339,8 +1261,8 @@ document.querySelector("#app").innerHTML = `
             Bu site benim portfolyom, oyun vitrinim ve yeni projelerimi büyüteceğim yer.
           </p>
           <p>
-            Repoya her yeni oyun veya proje eklendiğinde ana sayfa güncellenebilir; main branch'e gelen
-            değişiklikler Coolify üzerinden otomatik yayına çıkacak şekilde hazırlandı.
+            Tarayıcıda anında açılan oyunlar ve Godot ile yaptığım indirilebilir bilgisayar oyunları burada.
+            Her oyun güncellendikçe sitede yeni sürümü yayına çıkıyor.
           </p>
         </article>
         <aside class="profile-card" aria-label="Mini profil">
@@ -1351,10 +1273,10 @@ document.querySelector("#app").innerHTML = `
           <small>hakorocks.akadal.tr</small>
         </aside>
         <div class="stats-grid" aria-label="Stüdyo bilgileri">
-          <div><strong>Studio</strong><span>oyun vitrini</span></div>
-          <div><strong>3D</strong><span>Babylon.js oyunları</span></div>
-          <div><strong>Main</strong><span>push sonrası yayın</span></div>
-          <div><strong>Live</strong><span>oyun ve site sayaçları</span></div>
+          <div><strong>${games.filter((game) => !game.comingSoon).length}</strong><span>yayındaki oyun</span></div>
+          <div><strong>${games.filter((game) => game.download).length}</strong><span>bilgisayar oyunu</span></div>
+          <div><strong>3D</strong><span>Godot ve Babylon.js</span></div>
+          <div><strong>2026</strong><span>yayında</span></div>
         </div>
       </div>
     </section>
@@ -1392,46 +1314,6 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
-    <section class="section mobile-section" id="mobil" aria-labelledby="mobile-title">
-      <div class="section-heading">
-        <p class="eyebrow">Mobil oyun modu</p>
-        <h2 id="mobile-title">Telefonla oynarken de oyun kolu ekranda.</h2>
-        <p class="section-note">
-          Mobilde zorlanan oyunlar için ortak kontrol paneli eklendi. Hareket, bakış, ateş,
-          etkileşim ve tam ekran düğmeleri artık oyun içinde görünür.
-        </p>
-      </div>
-      <div class="mobile-showcase">
-        <article class="phone-preview" aria-label="Mobil oyun kolu önizlemesi">
-          <div class="phone-screen">
-            <div class="phone-scene">
-              <span>Hakorocks</span>
-              <strong>Mobil oyun modu</strong>
-            </div>
-            <div class="phone-controls">
-              <div class="phone-dpad">
-                <span>W</span>
-                <span>A</span>
-                <span>S</span>
-                <span>D</span>
-              </div>
-              <div class="phone-look">Bakış</div>
-              <div class="phone-actions">
-                <span>Ateş</span>
-                <span>E</span>
-                <span>F</span>
-              </div>
-            </div>
-          </div>
-        </article>
-        <div class="mobile-feature-grid">
-          ${mobileFeatures.map(renderMobileFeature).join("")}
-        </div>
-      </div>
-      <div class="mobile-status-grid">
-        ${games.map(renderMobileStatus).join("")}
-      </div>
-    </section>
 
     <section class="section news-section" id="haberler" aria-labelledby="news-title">
       <div class="section-heading">
@@ -1589,53 +1471,7 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
-    <section class="section live-section" id="canli" aria-labelledby="live-title">
-      <div class="section-heading">
-        <p class="eyebrow">Canlı studio panosu</p>
-        <h2 id="live-title">Site ve oyun kullanımı borsa gibi hareket ediyor.</h2>
-      </div>
-      <div class="live-grid">
-        <article class="ticker-card">
-          <span>Site açık</span>
-          <strong data-site-open>0</strong>
-          <small>aktif cihaz</small>
-        </article>
-        <article class="ticker-card">
-          <span>Oyunda</span>
-          <strong data-playing-now>0</strong>
-          <small>aktif oyuncu</small>
-        </article>
-        <article class="ticker-card">
-          <span>Mobil</span>
-          <strong data-mobile-now>0</strong>
-          <small>telefon/tablet</small>
-        </article>
-        <article class="market-card">
-          <div>
-            <span>Hakorocks Index</span>
-            <strong data-market-value>0</strong>
-          </div>
-          <div data-market-chart class="market-chart"></div>
-        </article>
-      </div>
-      <div class="enriched-grid" data-enriched-stats>
-        ${renderEnrichedStats()}
-      </div>
-    </section>
 
-    <section class="section tournament-section" id="turnuvalar" aria-labelledby="tournament-title">
-      <div class="section-heading">
-        <p class="eyebrow">Turnuvalar ve ligler</p>
-        <h2 id="tournament-title">Günlük oyun birleşimi, ligler ve özel kişiler.</h2>
-        <p class="section-note">
-          Her gün iki oyun birleşir; seçilen ana oyun çok oyunculu turnuva moduna döner ve diğer oyundan özellik alır.
-          Oyun açtıkça puan kazanıp lig atlarsın.
-        </p>
-      </div>
-      <div class="tournament-dashboard" data-tournament-dashboard>
-        ${renderTournamentDashboard()}
-      </div>
-    </section>
 
     <section class="section badges-section" id="rozetler" aria-labelledby="badges-title">
       <div class="section-heading">
@@ -1682,7 +1518,7 @@ document.querySelector("#app").innerHTML = `
       <div class="section-heading">
         <p class="eyebrow">Kullanıcı Şikayet Et</p>
         <h2 id="report-title">Kurala uymayan kullanıcıyı yöneticiye bildir.</h2>
-        <p class="section-note">Kullanıcıyı ara, seç ve şikayet notunu yaz. Yönetici odası şikayeti inceler.</p>
+        <p class="section-note">Kullanıcıyı ara, seç ve şikayet notunu yaz. Şikayetin kaydedilir ve incelenir.</p>
       </div>
       <div class="report-panel">
         <input data-report-search maxlength="40" placeholder="Kullanıcı ara (rumuz veya isim)" />
@@ -1703,16 +1539,6 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
-    <section class="section studio-section" id="studio" aria-labelledby="studio-title">
-      <div class="section-heading">
-        <p class="eyebrow">Studio merkezi</p>
-        <h2 id="studio-title">Geliştirici günlüğü, istatistikler ve eğlence.</h2>
-        <p class="section-note">Günün duyurusu, yakında gelecekler, HakoBot, tema, müzik ve geliştirici modu burada.</p>
-      </div>
-      <div data-studio-hub>
-        ${renderStudioHub()}
-      </div>
-    </section>
 
     <section class="section guestbook-section" id="defter" aria-labelledby="guestbook-title">
       <div class="section-heading">
@@ -1749,19 +1575,8 @@ document.querySelector("#app").innerHTML = `
       </div>
     </section>
 
-    <section class="section projects-section" id="projeler" aria-labelledby="projects-title">
-      <div class="section-heading">
-        <p class="eyebrow">Gelecek projeler</p>
-        <h2 id="projects-title">Bu repo yeni fikirler için hazır.</h2>
-      </div>
-      <div class="project-grid">
-        ${projects.map(renderProjectCard).join("")}
-      </div>
-    </section>
 
-    <section class="section million-h-section" id="milyon-h" aria-labelledby="million-h-title">
-      ${renderMillionHSection()}
-    </section>
+
   </main>
 
   <footer class="site-footer">
@@ -1769,7 +1584,6 @@ document.querySelector("#app").innerHTML = `
       <strong>Hakorocks Studio</strong>
       <span>Hakan Umut Akadal tarafından geliştiriliyor.</span>
     </div>
-    <button class="admin-entry" type="button" data-admin-open>Yönetici Odası</button>
     <a href="#top">Yukarı çık</a>
   </footer>
 
@@ -1801,7 +1615,6 @@ document.querySelector("#app").innerHTML = `
     <div class="admin-blocker-card">
       <h2>Bakım Arası</h2>
       <p>Birazdan döneceğiz!</p>
-      <button class="admin-entry" type="button" data-admin-open>Yönetici Girişi</button>
     </div>
   </div>
 
@@ -1942,14 +1755,9 @@ function getLauncherMissions() {
       done: favoriteGames.length > 0,
     },
     {
-      title: "HakoBot'a yaz",
-      detail: "Bot bölümünde site veya oyunlar hakkında soru sor.",
-      done: (Number(badgeState.botMessages) || 0) > 0,
-    },
-    {
-      title: "Kare oyununda skor yap",
-      detail: "1 dakikalık mini oyunda liderlik tablosuna gir.",
-      done: (Number(badgeState.clickGameBest) || 0) > 0,
+      title: "Fragmanı izle",
+      detail: "HAKO ROCKS fragmanını baştan oynat.",
+      done: Boolean(badgeState.trailerPlayed),
     },
   ];
 }
@@ -3933,15 +3741,6 @@ function renderModal(game) {
       </div>
     </section>
     <div class="modal-grid">
-      <section class="modal-section">
-        <h3>Oyun borsası</h3>
-        <div class="game-market ${changeClass}">
-          <strong>${Math.round(gameStats.value)}</strong>
-          <span>${change >= 0 ? "+" : ""}${change.toFixed(1)}%</span>
-        </div>
-        <div class="market-chart">${renderSparkline(chartValues)}</div>
-        <p>Oynayan kişi arttıkça yükselir, azalınca düşer.</p>
-      </section>
       <section class="modal-section">
         <h3>Canlı durum</h3>
         <ul class="clean-list">

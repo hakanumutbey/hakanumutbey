@@ -199,6 +199,7 @@ let adminState = normalizeAdminState(await readJson("admin.json", {}));
 let yarisSeason = normalizeYarisSeason(await readJson("yaris-season.json", null));
 const adminTokens = new Map();
 const adminAuthSessions = new Map();
+let reportExportLockedUntil = 0;
 let githubConsecutiveFailures = 0;
 let securityLogRaw = await readJson("security-log.json", []);
 let securityLog = Array.isArray(securityLogRaw) ? securityLogRaw.slice(0, 200) : [];
@@ -2591,6 +2592,25 @@ async function handleApi(request, response) {
     adminState.reports = adminState.reports.slice(0, 100);
     await saveAdminState();
     sendJson(response, { ok: true, message: "Şikayetin alındı, teşekkürler" });
+    return;
+  }
+  // Yönetici Odası siteden kalktı (2026-12-06): şikayetler Hakan'ın bilgisayarına
+  // scripts/sikayetleri-indir.ps1 ile yönetici şifresiyle indirilir.
+  if (request.method === "POST" && url.pathname === "/api/reports/export") {
+    if (Date.now() < reportExportLockedUntil) {
+      response.writeHead(429, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: "locked", message: "Biraz bekle ve tekrar dene." }));
+      return;
+    }
+    const body = await readBody(request, 8_000);
+    if (passwordHash(normalizePassword(body.password)) !== adminPasswordHash) {
+      reportExportLockedUntil = Date.now() + 10_000;
+      await logSecurityEvent(request, "reports-export", "wrong-password");
+      response.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: "wrong-password", message: "Şifre hatalı." }));
+      return;
+    }
+    sendJson(response, { ok: true, reports: adminState.reports });
     return;
   }
   if (request.method === "POST" && url.pathname === "/api/appeal") {

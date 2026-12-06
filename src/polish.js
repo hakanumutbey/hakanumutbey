@@ -2,10 +2,10 @@
 // yukarı çık butonu ve oyun kartlarında fareyi izleyen ışık. Hiçbir içeriği gizlemez.
 
 const SECTION_GROUPS = [
-  ["Oyna", [["oyunlar", "Oyun vitrini"], ["launcher", "Launcher"], ["yaris-sezon", "Sezon tablosu"], ["mini-oyun", "Mini oyun"], ["birlesim", "Günün birleşimi"], ["turnuvalar", "Turnuvalar"]]],
-  ["Topluluk", [["pulse", "Studio Pulse"], ["canli", "Canlı borsa"], ["topluluk", "Topluluk"], ["rozetler", "Rozetler"], ["fotolar", "Fotoğraflar"], ["defter", "Ziyaretçi defteri"], ["sikayet", "Şikâyet"]]],
-  ["Stüdyo", [["haberler", "Haberler"], ["studio", "Geliştirici günlüğü"], ["fragman", "Fragman"], ["yakinda", "Yakında"], ["projeler", "Projeler"], ["mobil", "Mobil"]]],
-  ["Ben", [["hakkimda", "Hakkımda"], ["ozgecmis", "Özgeçmiş"], ["hesap", "Hesap"], ["bot", "HakoBot"], ["milyon-h", "Milyon H"]]],
+  ["Oyna", [["oyunlar", "Oyun vitrini"], ["launcher", "Launcher"], ["fragman", "Fragman"]]],
+  ["Topluluk", [["topluluk", "Topluluk"], ["rozetler", "Rozetler"], ["fotolar", "Fotoğraflar"], ["defter", "Ziyaretçi defteri"], ["sikayet", "Şikâyet"]]],
+  ["Stüdyo", [["haberler", "Haberler"], ["yakinda", "Yakında"]]],
+  ["Ben", [["hakkimda", "Hakkımda"], ["ozgecmis", "Özgeçmiş"], ["hesap", "Hesap"]]],
 ];
 
 function buildSectionsMenu(header) {
