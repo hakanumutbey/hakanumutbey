@@ -1390,7 +1390,7 @@ document.querySelector("#app").innerHTML = `
       <div class="section-heading">
         <p class="eyebrow">Hesap merkezi</p>
         <h2 id="social-title">Profil, arkadaş, davet ve hesap yönetimi.</h2>
-        <p class="section-note">İsim, takma ad ve şifre ile hesap oluştur. Bildirimleri açarsan yeni oyun, günün oyunu, duyuru ve sezon haberini masaüstünde söyleriz.</p>
+        <p class="section-note">İsim, takma ad ve şifre ile hesap oluştur. Bildirimleri açarsan yeni oyun, günün oyunu ve duyuru haberini masaüstünde söyleriz.</p>
       </div>
       <div class="account-layout">
         <article class="account-panel">
@@ -6249,6 +6249,8 @@ function initHeroStars() {
 
 // Yeni sezon başlayınca bir kere gösterilen banner (localStorage'da son görülen sezon tutulur)
 function maybeNotifySeasonChange() {
+  // Sezon Tablosu siteden kalktı (2026-12-06); sezon banner'ı ve bildirimi de gösterilmez.
+  return;
   if (!latestSeason?.season) return;
   let seen = 0;
   try {
