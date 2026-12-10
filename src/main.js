@@ -21,6 +21,24 @@ import {
 
 const games = [
   {
+    // Satılık oyun (Hakan, 2026-12-10): şimdilik sadece "Çok yakında" kartı, indirme yok.
+    slug: "sonsuz-kitap",
+    title: "Sonsuz Kitap",
+    path: "/",
+    type: "3D Macera & Gizlilik",
+    status: "Çok yakında",
+    description: "Kaledeki sonsuz sayfalı kitap çalındı ve herkes seni suçluyor. Küçük, paslı robot Fener ol: zindandan kaç, görünmeden ilerle, beş kapının ardında Hırsız'ın izini sür.",
+    longDescription: "Sonsuz Kitap — Hakorocks Studio'nun ilk büyük oyunu. Gece Kalesi'nin kütüphanesinde her sayfasında bir dünya yazılı, sonsuz sayfalı bir kitap vardı. Bir gece saatler geri saydı, kapkara bir siluet belirdi ve kitap yok oldu. Geriye yalnızca senin görebildiğin ayak izleri kaldı. Muhafızlar seni zindana attı. Sökülebilen elinle anahtarı kap, uyuyan muhafızın yanından eğilerek geç, devriyeden fıçılara saklan. Meydanda kimseye görünmemelisin; görülürsen kovalamaca başlar, yakalanırsan yine zindan! Beş kapı, beş dünya: Saat Kulesi, Donmuş Kütüphane, Kum Harabeleri, Batık Şehir ve Silinmiş Sayfa. Ve sonunda Hırsız'la yüz yüze geleceksin. Gerçekçi 3D, bilgisayar ve telefon için.",
+    accent: "amber",
+    controls: "WASD yürü, fare bak, Boşluk zıpla, C eğil, F göz feneri, E etkileşim, Q elini sök, Esc menü (gamepad de olur)",
+    mobileStatus: "Bilgisayar + telefon",
+    mobileNote: "Bilgisayar ve telefon için geliyor.",
+    achievements: ["Kitabın çalınışını gör", "Zindandan kaç", "Hırsız'ın izlerini bul"],
+    updates: ["Bölüm 1 (Zindan) yapıldı. Oyun henüz yayında değil: çok yakında!"],
+    stockBase: 200,
+    brandNew: true,
+  },
+  {
     slug: "uc-robot",
     title: "Üç Robot: Reaktör Krizi",
     path: "/oyunlar/uc-robot/",
@@ -594,7 +612,7 @@ const PC_DOWNLOADS_READY = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saat
 }
 
 // Yayından kaldırılan oyunlar: kartta "Çok yakında" yazar, oynanamaz/indirilemez (Hakan, 2026-12-06).
-const COMING_SOON_SLUGS = new Set(["uc-robot", "in-a-space-3"]);
+const COMING_SOON_SLUGS = new Set(["sonsuz-kitap", "uc-robot", "in-a-space-3"]);
 
 // Oyun vitrini kategori çipleri (renderGameFilters / gameCategories).
 const GAME_CATEGORIES = [
@@ -2595,7 +2613,7 @@ function renderGameCard(game, index) {
               <span>${game.type}</span>
               <span>${game.status}</span>
               <span>${game.mobileStatus}</span>
-              <span class="updated-chip">${game.comingSoon ? "Yakında geri dönecek" : `Yeni: ${extra.lastUpdated}`}</span>
+              <span class="updated-chip">${game.comingSoon ? (game.brandNew ? "Yeni oyun yolda" : "Yakında geri dönecek") : `Yeni: ${extra.lastUpdated}`}</span>
               ${renderGamepadBadge(game)}
             </div>
             <h3>${game.title}</h3>
