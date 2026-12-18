@@ -39,6 +39,26 @@ const games = [
     brandNew: true,
   },
   {
+    // Hakan'ın denizaltı oyunu (2026-12-18): 15 bölüm planlı, bölüm bölüm yayınlanır.
+    slug: "denizdeki-yasam",
+    title: "Denizdeki Yaşam",
+    path: "/oyunlar/denizdeki-yasam/",
+    type: "3D Gerilim & Keşif",
+    status: "Bilgisayar oyunu",
+    download: "/indir/denizdeki-yasam.zip?v=1",
+    downloadSize: "37 MB",
+    description: "Deden otuz yıl önce denizaltısı Martı ile okyanusta kayboldu. Dün gece Martı limana geri geldi... ama içinde kimse yoktu. Yosunları kazı, panel duvarını kur ve dedenin izini sür.",
+    longDescription: "Denizdeki Yaşam — birinci şahıs gerilim ve keşif oyunu. Deden Rıza otuz yıl önce Martı adlı küçük denizaltısıyla okyanusa açıldı ve bir daha dönmedi. Dün gece Martı, motoru kapalı olduğu halde kendi kendine limana geri geldi. Sisli bir gecede iskeleye in: Martı'nın her yeri yosun tutmuş, önce kazıyıp temizlemen lazım. Suyun altından gelen üç vuruş, koyda yüzeye çıkan dev bir sırt, zincirli ve üstünde AÇMA yazan bir kapak, kulübeye kadar gelen ıslak ayak izleri... Denizaltının arkasındaki PANEL DUVARI'na bulduğun panelleri as: Güç, ileride plazma silahı, otopilot ve daha fazlası. Etraftaki eşyaları topla, ileride yeni katlar yapacaksın. Ve dedenin teybini dinle. 15 bölüm planlı; ilk bölüm LİMAN yayında. Godot ile yapılmış bilgisayar oyunu: indir, zip'i aç, exe'ye çift tıkla.",
+    accent: "cosmos",
+    controls: "WASD yürü, fare bak, Shift koş, Space zıpla, E kullan (yosun kazırken basılı tut), F el feneri, Esc duraklat. Xbox ve PlayStation kolu da olur: sol çubuk yürü, sağ çubuk bak, X kullan, Y el feneri",
+    mobileStatus: "Mobilde oynanmaz",
+    mobileNote: "Bilgisayar oyunu: İndir'e bas, zip'i aç, Denizdeki Yasam.exe'ye çift tıkla. Tarayıcıda değil, Windows'ta çalışır.",
+    achievements: ["Martı'yı yosunlardan temizle", "Güç panelini panel duvarına as", "Dedenin teybini dinle", "Bütün eşyaları topla", "Seyir defterinin ilk sayfasını bul"],
+    updates: ["İlk sürüm (v1): 1. Bölüm LİMAN! Sisli gece limanı, yosunlu Martı, kazıyıcı, suyun altından gelen vuruşlar, dev sırt, Martı'nın içi, zincirli kapak, kulübe ve mavi sandık, sönen ışıklar ve ıslak izler, panel duvarı, dedenin teybi ve otopilot. Sıradaki: 2. Bölüm Sığ Resifler"],
+    stockBase: 160,
+    brandNew: true,
+  },
+  {
     slug: "uc-robot",
     title: "Üç Robot: Reaktör Krizi",
     path: "/oyunlar/uc-robot/",
@@ -596,7 +616,7 @@ const games = [
 
 const FUSION_GAME_PATH = "/oyunlar/birlesim-arenasi/";
 // Godot paketleri (zip) siteye konana dek indirilen oyunlar tarayıcıda oynanmaya devam eder.
-const PC_DOWNLOADS_READY = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saati","in-a-space", "in-a-space-2", "uc-topragin-atesi", "ultimate-car-drive"]);
+const PC_DOWNLOADS_READY = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-saati-2", "zaman-saati","in-a-space", "in-a-space-2", "uc-topragin-atesi", "ultimate-car-drive"]);
 {
   for (const game of games) {
     if (!game.download || PC_DOWNLOADS_READY.has(game.slug)) continue;
@@ -632,7 +652,7 @@ for (const game of games) {
   game.status = "Çok yakında";
 }
 
-const NEW_GAME_SLUGS = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saati","ultimate-car-drive", "uc-topragin-atesi", "in-a-space-2", "in-a-space","kayip-odalar", "vipend-3d", "karanlik-labirent", "ejderha-ucus", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city"]);
+const NEW_GAME_SLUGS = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-saati-2", "zaman-saati","ultimate-car-drive", "uc-topragin-atesi", "in-a-space-2", "in-a-space","kayip-odalar", "vipend-3d", "karanlik-labirent", "ejderha-ucus", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city"]);
 /** Only games the Birleşim Arenası client actually implements. */
 const FUSION_GAME_SLUGS = new Set([
   "annenden-kac",

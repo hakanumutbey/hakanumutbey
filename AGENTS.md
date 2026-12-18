@@ -46,6 +46,7 @@ Bu repo `hakanumutbey` GitHub profil reposu ve ayni zamanda `https://hakorocks.a
 - PC oyunu `zaman-saati` (Godot 3D hikaye macerasi; indirme `/indir/zaman-saati.zip`, otomatik guncelleme `/indir/zaman-saati/`).
 - PC oyunu `zaman-saati-2` (Zaman Saati 2: Parcalanma, devam oyunu; indirme `/indir/zaman-saati-2.zip`, otomatik guncelleme `/indir/zaman-saati-2/`).
 - PC oyunu `in-a-space-3` (IN A SPACE 3: Oteki Evren; Godot, kokpitten ucus + it dalasi + gezegene inis; indirme `/indir/in-a-space-3.zip`, otomatik guncelleme `/indir/in-a-space-3/`).
+- PC oyunu `denizdeki-yasam` (Denizdeki Yasam; Godot birinci sahis gerilim, dedenin denizaltisi Marti, panel duvari; 15 bolum planli; indirme `/indir/denizdeki-yasam.zip`, kaynak `temp/denizdeki-yasam`).
 - Mevcut projeler: `sesli-parti` (yakinlik sesli sohbet; WebSocket yolu `/sesli-parti`, canli adres `/projeler/sesli-parti/`).
 - Oyunlarin browser erisimi bozulmamalidir.
 - Root `README.md` GitHub profil karşılama ekranidir; sik, Turkce ve proje durumunu anlatan bir vitrin olarak korunmalidir.
