@@ -1,309 +1,143 @@
-/* Hakorocks Launcher tanıtımı: Launcher uygulamasının renkleri ve görünüşü (Godot sürümüyle aynı palet). */
-.hl-promo {
-  --hl-bg: #090b14;
-  --hl-bg2: #0e1120;
-  --hl-panel: #141a2b;
-  --hl-panel-hi: #1d2439;
-  --hl-text: #eef1ff;
-  --hl-dim: #a3abcf;
-  --hl-muted: #646d94;
-  --hl-brand: #7c5cff;
-  --hl-brand2: #22d3ee;
-  --hl-green: #1fbf5f;
-  display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.25fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-  padding: clamp(22px, 3vw, 40px);
-  border-radius: 28px;
-  background:
-    radial-gradient(700px 380px at 0% 0%, rgba(124, 92, 255, 0.22), transparent 70%),
-    radial-gradient(600px 360px at 100% 60%, rgba(34, 211, 238, 0.14), transparent 70%),
-    var(--hl-bg);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  color: var(--hl-text);
-  overflow: hidden;
+/* Ana sayfadaki Hakorocks Launcher kartı ve "Launcher indir" düğmesi (/launcher/ sayfasıyla aynı neon mavi). */
+.hl-card {
   position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(20px, 3vw, 40px);
+  padding: 28px clamp(24px, 4vw, 60px) 28px clamp(20px, 3vw, 40px);
+  border-radius: 24px;
+  border: 2px solid rgba(58, 185, 255, 0.75);
+  background:
+    radial-gradient(500px 240px at 15% 50%, rgba(31, 139, 255, 0.3), transparent 70%),
+    linear-gradient(110deg, #08133e, #0a1a52 60%, #081037);
+  box-shadow: 0 0 30px rgba(31, 139, 255, 0.45), inset 0 0 40px rgba(31, 139, 255, 0.2);
+  color: #f2f6ff;
+  overflow: hidden;
 }
-
+.hl-card-h { position: relative; height: 190px; display: grid; place-items: center; }
+.hl-card-h::before {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  width: 200px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #3ab9ff;
+  box-shadow: 0 0 20px #1f8bff, inset 0 0 20px #1f8bff;
+}
+.hl-card-h svg {
+  width: 140px;
+  height: 154px;
+  transform: perspective(500px) rotateY(-20deg);
+  filter: drop-shadow(5px 6px 0 #0d3fc2) drop-shadow(4px 5px 0 #082a8c) drop-shadow(0 0 16px rgba(58, 185, 255, 0.8));
+  animation: hl-hover 4s ease-in-out infinite;
+}
 .hl-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: var(--hl-brand2);
+  color: #3ad0ff;
 }
-.hl-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--hl-brand2);
-  box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6);
-  animation: hl-ping 1.8s infinite;
+.hl-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ad0ff; animation: hl-ping 1.8s infinite; }
+.hl-card h2 { margin: 0; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; font-weight: 900; font-style: italic; }
+.hl-card h2 em { color: #29b8ff; text-shadow: 0 0 22px rgba(41, 184, 255, 0.5); }
+.hl-sub { margin: 10px 0 22px; color: #dbe6ff; font-size: 18px; line-height: 1.5; max-width: 560px; }
+.hl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.hl-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 12px;
+  border: 2px solid #3ab9ff;
+  background: linear-gradient(180deg, #123599, #0a1f66);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 16px rgba(31, 139, 255, 0.55);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.hl-copy h2 {
-  margin: 0 0 14px;
-  font-size: clamp(34px, 4.2vw, 54px);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-.hl-copy h2 span {
-  background: linear-gradient(90deg, var(--hl-brand), var(--hl-brand2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.hl-lead {
-  margin: 0 0 22px;
-  color: var(--hl-dim);
-  font-size: 17px;
-  line-height: 1.6;
-}
-.hl-points {
-  list-style: none;
-  margin: 0 0 28px;
-  padding: 0;
-  display: grid;
-  gap: 14px;
-}
-.hl-points li {
-  display: grid;
-  gap: 2px;
-  padding-left: 30px;
-  position: relative;
-}
-.hl-points li::before {
+.hl-more span { transition: transform 0.2s; }
+.hl-more:hover { transform: translateY(-2px); box-shadow: 0 0 26px rgba(58, 185, 255, 0.85); }
+.hl-more:hover span { transform: translateX(4px); }
+.hl-mobile { margin: 14px 0 0; color: #ffd27a; font-size: 15px; }
+.hl-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; font-size: 17px; position: relative; z-index: 1; }
+.hl-checks li { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.hl-checks li::before {
   content: "✓";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 20px;
-  height: 20px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 900;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1f8bff;
   color: #fff;
-  background: linear-gradient(135deg, var(--hl-brand), var(--hl-brand2));
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: 0 0 10px rgba(31, 139, 255, 0.8);
 }
-.hl-points b { font-size: 15px; }
-.hl-points span { color: var(--hl-muted); font-size: 14px; line-height: 1.5; }
+.hl-streak { position: absolute; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #3ad0ff, transparent); transform: rotate(-38deg); animation: hl-streak 5s ease-in-out infinite; pointer-events: none; }
+.hl-streak.s1 { width: 260px; right: -40px; bottom: 40px; opacity: 0.8; }
+.hl-streak.s2 { width: 200px; right: 10px; bottom: 90px; animation-delay: -1.6s; opacity: 0.5; }
+.hl-streak.s3 { width: 320px; right: -90px; bottom: 120px; animation-delay: -3.2s; opacity: 0.35; }
 
-.hl-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.hl-meta { color: var(--hl-muted); font-size: 13px; line-height: 1.5; }
-.hl-mobile { color: var(--hl-dim); font-size: 15px; padding: 14px 16px; border-radius: 14px; background: rgba(124, 92, 255, 0.12); }
-
-/* "Launcher indir" düğmesi (sitenin üstünde ve burada). */
+/* "Launcher indir" düğmesi */
 .hl-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 22px 12px 12px;
-  border-radius: 14px;
+  padding: 10px 20px 10px 10px;
+  border-radius: 12px;
   font-weight: 800;
   font-size: 16px;
   color: #fff;
   text-decoration: none;
-  background: linear-gradient(135deg, #7c5cff, #4f7bff 55%, #22d3ee);
-  background-size: 180% 180%;
-  box-shadow: 0 10px 30px -10px rgba(124, 92, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border: 2px solid #3ab9ff;
+  background: linear-gradient(180deg, #1f6fff, #1040c8);
+  box-shadow: 0 0 18px rgba(31, 139, 255, 0.6), inset 0 0 14px rgba(58, 208, 255, 0.35);
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.2s ease, background-position 0.6s ease;
-  animation: hl-flow 6s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4), box-shadow 0.2s ease;
 }
 .hl-btn::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: hl-sweep 3.2s ease-in-out infinite;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: hl-sweep 3.4s ease-in-out infinite;
 }
-.hl-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 16px 40px -12px rgba(34, 211, 238, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.hl-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 30px rgba(58, 208, 255, 0.9), inset 0 0 18px rgba(58, 208, 255, 0.45); }
 .hl-btn:active { transform: scale(0.97); }
 .hl-btn-logo {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.18);
   font-weight: 900;
 }
-.hl-btn-big { font-size: 18px; padding: 14px 26px 14px 14px; }
-
-/* Launcher penceresinin kopyası. */
-.hl-window {
-  border-radius: 18px;
-  background: var(--hl-bg);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(124, 92, 255, 0.12), 0 0 80px -30px rgba(124, 92, 255, 0.5);
-  overflow: hidden;
-  font-size: 12px;
-  transform: perspective(1400px) rotateY(-7deg) rotateX(2deg);
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-  animation: hl-float 7s ease-in-out infinite;
-}
-.hl-promo:hover .hl-window { transform: perspective(1400px) rotateY(0deg) rotateX(0deg); }
-.hl-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: rgba(14, 17, 32, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-.hl-logo, .hl-profile span {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  font-weight: 900;
-  color: #fff;
-  background: linear-gradient(135deg, var(--hl-brand), var(--hl-brand2));
-}
-.hl-brand { display: grid; font-weight: 900; font-size: 12px; line-height: 1; }
-.hl-brand small { font-size: 7px; letter-spacing: 0.3em; color: var(--hl-brand2); margin-top: 2px; }
-.hl-tabs { position: relative; display: flex; gap: 2px; margin-left: 12px; }
-.hl-tabs span { padding: 6px 9px; color: var(--hl-dim); font-weight: 700; }
-.hl-tabs span:first-child { color: var(--hl-text); }
-.hl-underline {
-  position: absolute;
-  left: 9px;
-  bottom: -11px;
-  width: 30px;
-  height: 2px;
-  background: var(--hl-brand2);
-  border-radius: 2px;
-  animation: hl-tabs 9s ease-in-out infinite;
-}
-.hl-profile { margin-left: auto; display: flex; align-items: center; gap: 7px; font-weight: 700; padding: 3px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); }
-.hl-profile span { border-radius: 50%; width: 20px; height: 20px; font-size: 10px; }
-
-.hl-body { padding: 14px; display: grid; gap: 12px; }
-.hl-head { display: flex; justify-content: space-between; align-items: center; }
-.hl-head b { display: block; font-size: 18px; font-weight: 900; }
-.hl-head small { color: var(--hl-dim); }
-.hl-seg { display: flex; padding: 3px; border-radius: 9px; background: var(--hl-bg2); border: 1px solid rgba(255, 255, 255, 0.07); }
-.hl-seg span { padding: 5px 9px; border-radius: 7px; font-weight: 800; font-size: 9px; color: var(--hl-dim); }
-.hl-seg .is-on { background: var(--hl-brand); color: #fff; }
-
-.hl-hero { position: relative; height: 150px; border-radius: 12px; overflow: hidden; }
-.hl-slide {
-  position: absolute;
-  inset: 0;
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  background:
-    radial-gradient(260px 160px at 78% 35%, color-mix(in srgb, var(--hi) 55%, transparent), transparent 70%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent 70%),
-    linear-gradient(135deg, color-mix(in srgb, var(--hi) 80%, #000), var(--lo));
-  opacity: 0;
-  animation: hl-slide 12s infinite;
-  animation-delay: calc(var(--i) * 4s);
-}
-.hl-slide strong { font-size: 22px; font-weight: 900; }
-.hl-slide em { font-style: normal; color: rgba(255, 255, 255, 0.78); max-width: 62%; line-height: 1.4; }
-.hl-chip { align-self: flex-start; font-size: 8px; font-weight: 800; padding: 3px 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.16); }
-.hl-play { align-self: flex-start; margin-top: 4px; padding: 6px 16px; border-radius: 7px; font-weight: 800; background: var(--hl-green); }
-.hl-dots { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 5px; }
-.hl-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); animation: hl-dot 12s infinite; }
-.hl-dots i:nth-child(2) { animation-delay: 4s; }
-.hl-dots i:nth-child(3) { animation-delay: 8s; }
-
-.hl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-.hl-card {
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--hl-panel);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  opacity: 0;
-  transform: translateY(10px) scale(0.96);
-  animation: hl-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
-  animation-delay: calc(0.3s + var(--d));
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.hl-card:hover { transform: scale(1.05); border-color: var(--hi); box-shadow: 0 10px 26px -8px var(--hi); }
-.hl-card-cover {
-  position: relative;
-  height: 70px;
-  padding: 7px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background:
-    linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.6)),
-    radial-gradient(90px 60px at 75% 30%, color-mix(in srgb, var(--hi) 60%, transparent), transparent 70%),
-    linear-gradient(135deg, color-mix(in srgb, var(--hi) 85%, #000), var(--lo));
-  overflow: hidden;
-}
-.hl-card-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
-  transform: translateX(-130%);
-  animation: hl-sweep 5s ease-in-out infinite;
-  animation-delay: calc(1s + var(--d) * 3);
-}
-.hl-card-cover b { font-size: 10.5px; font-weight: 800; line-height: 1.15; }
-.hl-badge { align-self: flex-start; font-size: 7px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.45); }
-.hl-card-foot { display: grid; gap: 6px; padding: 7px; color: var(--hl-dim); font-size: 9px; }
-.hl-card-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hl-mini-btn { font-style: normal; text-align: center; padding: 4px; border-radius: 5px; font-weight: 800; color: #fff; background: var(--hl-brand); }
-.hl-mini-btn.is-play { background: var(--hl-green); }
-.hl-mini-btn.is-busy { background: #262d47; color: var(--hl-dim); }
-
-.hl-progress { display: flex; align-items: center; gap: 10px; color: var(--hl-dim); font-size: 10px; }
-.hl-progress div { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.hl-progress i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--hl-brand), var(--hl-brand2));
-  animation: hl-load 6s ease-in-out infinite;
-}
-
-@keyframes hl-ping { 0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.6); } 80%, 100% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); } }
-@keyframes hl-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes hl-sweep { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
-@keyframes hl-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-@keyframes hl-in { to { opacity: 1; transform: none; } }
-@keyframes hl-slide {
-  0% { opacity: 0; transform: translateX(24px); }
-  4%, 30% { opacity: 1; transform: none; }
-  34%, 100% { opacity: 0; transform: translateX(-24px); }
-}
-@keyframes hl-dot { 0%, 33% { width: 16px; background: #fff; } 34%, 100% { width: 6px; background: rgba(255, 255, 255, 0.35); } }
-@keyframes hl-tabs {
-  0%, 22% { left: 9px; width: 30px; }
-  27%, 47% { left: 59px; width: 56px; }
-  52%, 72% { left: 133px; width: 46px; }
-  77%, 95% { left: 197px; width: 34px; }
-  100% { left: 9px; width: 30px; }
-}
-@keyframes hl-load { 0% { width: 4%; } 80%, 100% { width: 100%; } }
-
-@media (max-width: 900px) {
-  .hl-promo { grid-template-columns: 1fr; }
-  .hl-window { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hl-promo *, .hl-window { animation: none !important; transition: none !important; }
-  .hl-slide:first-child, .hl-card { opacity: 1; transform: none; }
-}
-
+.hl-btn-big { font-size: 17px; padding: 12px 22px 12px 12px; }
+.hero-actions .hl-btn { padding-top: 8px; padding-bottom: 8px; }
 .hl-hub-heading { margin-top: 56px; }
 .hl-hub-heading h3 { margin: 6px 0 0; font-size: 20px; }
-.hero-actions .hl-btn { padding-top: 9px; padding-bottom: 9px; }
 
+@keyframes hl-ping { 0% { box-shadow: 0 0 0 0 rgba(58, 208, 255, 0.6); } 80%, 100% { box-shadow: 0 0 0 10px rgba(58, 208, 255, 0); } }
+@keyframes hl-sweep { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+@keyframes hl-hover { 50% { transform: perspective(500px) rotateY(-12deg) translateY(-6px); } }
+@keyframes hl-streak { 50% { opacity: 0.15; translate: -30px 0; } }
+
+@media (max-width: 960px) {
+  .hl-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .hl-card-h { height: 160px; }
+  .hl-actions { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-card *, .hl-btn, .hl-btn::after { animation: none !important; transition: none !important; }
+}
