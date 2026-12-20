@@ -101,7 +101,7 @@
     }
   }
 
-  function core(t) {
+  function core(t, noPhrase) {
     var v = exact.get(t);
     if (v !== undefined) return v;
     v = upper.get(t);
@@ -118,7 +118,7 @@
         return out;
       }
     }
-    if (phraseRe) {
+    if (phraseRe && !noPhrase) {
       phraseRe.lastIndex = 0;
       if (phraseRe.test(t)) {
         phraseRe.lastIndex = 0;
@@ -142,7 +142,7 @@
     var res = s;
     if (body && /[A-Za-zÇĞİÖŞÜçğıöşü]/.test(body)) {
       var t = norm(body);
-      var r = core(t);
+      var r = core(t, true);
       if (r === null && /\n/.test(body)) {
         var lines = body.split("\n");
         var changed = false;
@@ -153,6 +153,23 @@
         });
         if (changed) r = lines.join("\n");
       }
+      // Oyunlar cumleleri birlestirip tek metin yapiyor ("Cumle 1. Cumle 2! ..."): tamami sozlukte
+      // yoksa cumle cumle cevir.
+      if (r === null && /[.!?…]\s+\S/.test(t)) {
+        var sents = t.split(/([.!?…]+["'”)]?\s+)/);
+        var sChanged = false;
+        for (var si = 0; si < sents.length; si += 2) {
+          if (!sents[si]) continue;
+          var punct = sents[si + 1] ? sents[si + 1].trim() : "";
+          var sc = core(sents[si] + punct, true);
+          if (sc === null) { var bare = core(sents[si], true); if (bare !== null) sc = bare + punct; }
+          if (sc === null) sc = core(sents[si] + punct);
+          if (sc !== null) { sents[si] = sc; if (sents[si + 1]) sents[si + 1] = " "; sChanged = true; }
+        }
+        if (sChanged) r = sents.join("").replace(/\s+$/, "");
+      }
+      // En son care: bilinen kelime ve kaliplari metnin icinde degistir
+      if (r === null) r = core(t);
       if (r !== null) res = lead + r + trail;
       else if (/[çğıöşüÇĞİÖŞÜ]/.test(body) && missing.size < 2000) missing.add(norm(body));
     }
@@ -230,7 +247,8 @@
     if (!htmlMap.size || HTML_TAGS[el.nodeName] !== 1) return false;
     var tc = el.textContent;
     if (!tc || tc.length > 1500) return false;
-    var key = norm(tc);
+    // <br> metne bosluk katmaz: anahtarlar bosluksuz karsilastirilir
+    var key = tc.replace(/\s+/g, "");
     var val = htmlMap.get(key);
     if (val === undefined || skipEl(el)) return false;
     origHtml.set(el, { html: el.innerHTML, out: val });
@@ -238,7 +256,7 @@
     return true;
   }
   function addHtml(dict) {
-    for (var k in dict) if (Object.prototype.hasOwnProperty.call(dict, k)) htmlMap.set(norm(k), dict[k]);
+    for (var k in dict) if (Object.prototype.hasOwnProperty.call(dict, k)) htmlMap.set(k.replace(/\s+/g, ""), dict[k]);
     if (lang === "en" && document.body) scheduleFull();
   }
 
@@ -398,6 +416,10 @@
     document.addEventListener("pointerlockchange", function () {
       box.classList.toggle("gizli", !!document.pointerLockElement);
     });
+    // Bazi oyunlar body icerigini bastan yaziyor ve dugmeyi de siliyor: geri tak
+    setInterval(function () {
+      if (!box.isConnected && document.body) document.body.appendChild(box);
+    }, 1500);
   }
 
   function refreshSwitch() {

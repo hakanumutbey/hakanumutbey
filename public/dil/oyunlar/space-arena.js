@@ -1,4 +1,6 @@
 HakoDil.add({
+  "Seçili": "Selected",
+  "Açık — seç": "Unlocked — select",
   "(tıkla). Dövüş: yeşil": "(click). Fight: green",
   "/ kırmızı": "/ red",
   "= çift zıplama": "= double jump",

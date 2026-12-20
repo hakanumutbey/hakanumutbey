@@ -2,6 +2,7 @@
    Gökdelenler, Göletler Diyarı, Park Şehri, Sanayi Bölgesi, Çift Stadyum, Buzlu Zemin, Yarış Alanı),
    araba adlari (Şeytan, Fırtına, Zümrüt, Şerit...) ve bot adlari cevrilmez. */
 HakoDil.add({
+  "Vazgeç": "Cancel",
   "(toplam 🪙{0}, puan {1})": "(total 🪙{0}, points {1})",
   "+{0} Uçuş!": "+{0} Flight!",
   "Ad veya takma ad": "Name or nickname",
