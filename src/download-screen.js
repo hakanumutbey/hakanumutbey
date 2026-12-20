@@ -1,8 +1,37 @@
 // İndir'e basınca açılan indirme ekranı: oyun adı, boyut, gerçek ilerleme çubuğu ve
-// "zip'i aç, exe'ye çift tıkla" adımları. Akış okunamazsa doğrudan bağlantıya düşer.
+// "zip'i aç, çift tıkla" adımları (Windows, Mac ya da Linux'a göre). Akış okunamazsa doğrudan bağlantıya düşer.
 
 let overlay = null;
 let controller = null;
+
+// Bağlantıdaki data-download-platform'a göre adımlar (Mac ve Linux sürümleri 2026-12-20).
+const PLATFORM_TEXT = {
+  windows: {
+    kicker: "💻 Bilgisayar oyunu · Windows",
+    unzip: "Sağ tık → Tümünü ayıkla.",
+    play: (title) => `<em>${title}.exe</em> dosyasına çift tıkla. Kurulum yok.`,
+    note: `Windows "Bilgisayarınız korundu" derse <b>Ek bilgi → Yine de çalıştır</b>'a bas. Tarayıcıda değil, bilgisayarda çalışır.`,
+    done: "İndirme bitti! Şimdi zip'i aç ve exe'ye çift tıkla.",
+  },
+  mac: {
+    kicker: "💻 Bilgisayar oyunu · Mac",
+    unzip: "İndirilenler'de zip'e çift tıkla.",
+    play: (title) => `<em>${title}</em> uygulamasına çift tıkla. İstersen önce Uygulamalar klasörüne sürükle.`,
+    note: `İlk açılışta macOS oyunu doğrulayamadığını söylerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>'a bas (bir kez yeter). Intel ve Apple Silicon Mac'lerde, macOS 11 ve sonrasında çalışır.`,
+    done: "İndirme bitti! Şimdi zip'i aç ve uygulamaya çift tıkla.",
+  },
+  linux: {
+    kicker: "💻 Bilgisayar oyunu · Linux",
+    unzip: "Zip'i bir klasöre çıkar.",
+    play: () => `<em>.x86_64</em> dosyasına çift tıkla (açılmazsa sağ tık → Program olarak çalıştır).`,
+    note: `Dosya çalışmazsa klasörde terminal açıp <b>chmod +x *.x86_64</b> yaz. 64 bit Linux ve OpenGL 3.3 destekli ekran kartı gerekir.`,
+    done: "İndirme bitti! Şimdi zip'i aç ve .x86_64 dosyasını çalıştır.",
+  },
+};
+
+function platformText() {
+  return PLATFORM_TEXT[overlay?.dataset.platform] || PLATFORM_TEXT.windows;
+}
 
 function formatMB(bytes) {
   return `${(bytes / 1048576).toFixed(1)} MB`;
@@ -28,7 +57,7 @@ function ensureOverlay() {
       <div class="dl-head">
         <div class="dl-icon" aria-hidden="true"><span>↓</span></div>
         <div>
-          <span class="dl-kicker">💻 Bilgisayar oyunu · Windows</span>
+          <span class="dl-kicker" data-dl-kicker>💻 Bilgisayar oyunu · Windows</span>
           <h2 id="dl-title" data-dl-title></h2>
           <span class="dl-size" data-dl-size>Boyut hesaplanıyor…</span>
         </div>
@@ -37,10 +66,10 @@ function ensureOverlay() {
       <div class="dl-status" data-dl-status aria-live="polite">Hazır. Başlat'a bas.</div>
       <ol class="dl-steps">
         <li data-step="1"><b>İndir</b><span>Tek zip dosyası; oyunun her şeyi içinde.</span></li>
-        <li data-step="2"><b>Zip'i aç</b><span>Sağ tık → Tümünü ayıkla.</span></li>
-        <li data-step="3"><b>Oyna</b><span><em data-dl-exe></em> dosyasına çift tıkla. Kurulum yok.</span></li>
+        <li data-step="2"><b>Zip'i aç</b><span data-dl-unzip>Sağ tık → Tümünü ayıkla.</span></li>
+        <li data-step="3"><b>Oyna</b><span data-dl-play></span></li>
       </ol>
-      <p class="dl-note">Windows "Bilgisayarınız korundu" derse <b>Ek bilgi → Yine de çalıştır</b>'a bas. Tarayıcıda değil, bilgisayarda çalışır.</p>
+      <p class="dl-note" data-dl-note></p>
       <div class="dl-actions">
         <button class="button primary dl-start" type="button" data-dl-start><i class="download-icon" aria-hidden="true"></i>İndirmeyi başlat</button>
         <button class="button secondary" type="button" data-dl-close>Kapat</button>
@@ -79,8 +108,14 @@ function openScreen(link) {
   const title = link.dataset.downloadTitle || "Oyun";
   overlay.dataset.href = href;
   overlay.dataset.file = fileNameOf(href);
+  overlay.dataset.platform = link.dataset.downloadPlatform || "windows";
+  const text = platformText();
+  const safeTitle = title.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   overlay.querySelector("[data-dl-title]").textContent = title;
-  overlay.querySelector("[data-dl-exe]").textContent = `${title}.exe`;
+  overlay.querySelector("[data-dl-kicker]").textContent = text.kicker;
+  overlay.querySelector("[data-dl-unzip]").textContent = text.unzip;
+  overlay.querySelector("[data-dl-play]").innerHTML = text.play(safeTitle);
+  overlay.querySelector("[data-dl-note]").innerHTML = text.note;
   overlay.querySelector("[data-dl-size]").textContent = "Boyut hesaplanıyor…";
   overlay.classList.remove("is-done", "is-busy");
   overlay.querySelector("[data-dl-start]").disabled = false;
@@ -185,7 +220,7 @@ function finish() {
   setStep(2);
   overlay.classList.remove("is-busy");
   overlay.classList.add("is-done");
-  setStatus("İndirme bitti! Şimdi zip'i aç ve exe'ye çift tıkla.");
+  setStatus(platformText().done);
   const start = overlay.querySelector("[data-dl-start]");
   start.disabled = false;
   start.lastChild.textContent = "Tekrar indir";

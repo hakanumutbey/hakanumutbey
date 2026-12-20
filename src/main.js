@@ -631,6 +631,45 @@ const PC_DOWNLOADS_READY = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-sa
   }
 }
 
+// Mac ve Linux sürümleri (2026-12-20): temp/mac_linux_export.py çıkarır, her oyunun release.ps1'i de yeniler.
+// Dosyalar: /indir/<slug>-mac.zip (Intel + Apple Silicon) ve /indir/<slug>-linux.zip (64 bit).
+// ?v= Windows bağlantısındakiyle aynıdır; böylece sürüm çıkınca üçü birlikte yenilenir.
+const PC_PLATFORM_SIZES = {
+  "denizdeki-yasam": ["58 MB", "28 MB"],
+  "zaman-saati": ["62 MB", "31 MB"],
+  "zaman-saati-2": ["62 MB", "31 MB"],
+  "ultimate-car-drive": ["64 MB", "33 MB"],
+  "uc-topragin-atesi": ["61 MB", "30 MB"],
+  "in-a-space": ["61 MB", "30 MB"],
+  "in-a-space-2": ["61 MB", "30 MB"],
+};
+const PC_PLATFORM_NAMES = { windows: "Windows", mac: "Mac", linux: "Linux" };
+for (const game of games) {
+  if (!game.download) continue;
+  game.downloads = { windows: { href: game.download, size: game.downloadSize } };
+  const sizes = PC_PLATFORM_SIZES[game.slug];
+  if (!sizes) continue;
+  const v = new URL(game.download, "https://hakorocks.local").searchParams.get("v") || "1";
+  game.downloads.mac = { href: `/indir/${game.slug}-mac.zip?v=${v}`, size: sizes[0] };
+  game.downloads.linux = { href: `/indir/${game.slug}-linux.zip?v=${v}`, size: sizes[1] };
+  game.mobileNote = game.mobileNote.replace("Tarayıcıda değil, Windows'ta çalışır.", "Tarayıcıda değil; Windows, Mac ve Linux bilgisayarlarda çalışır.");
+  game.updates = ["Mac ve Linux sürümü çıktı! Oyun artık Windows'un yanında Mac (Intel ve Apple Silicon) ve Linux bilgisayarlarda da oynanıyor. Siteye hangi bilgisayardan girersen İndir ona uygun sürümü verir; oyun penceresinde üçü de var." + (game.slug === "in-a-space" ? "" : " Otomatik güncellemeler üçünde de çalışır."), ...game.updates];
+}
+
+// Siteye girilen bilgisayarın türü: İndir düğmesi buna uygun dosyayı verir.
+function pcPlatform() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  if (/Mac/i.test(platform) || /Macintosh|Mac OS X/.test(ua)) return "mac";
+  if (/Linux|X11/i.test(platform + " " + ua) && !/Android|CrOS/i.test(ua)) return "linux";
+  return "windows";
+}
+
+function gameDownloadFor(game, platform = pcPlatform()) {
+  const choice = game.downloads?.[platform] ? platform : "windows";
+  return { platform: choice, ...(game.downloads?.[choice] || { href: game.download, size: game.downloadSize }) };
+}
+
 // Yayından kaldırılan oyunlar: kartta "Çok yakında" yazar, oynanamaz/indirilemez (Hakan, 2026-12-06).
 const COMING_SOON_SLUGS = new Set(["sonsuz-kitap", "uc-robot", "in-a-space-3"]);
 
@@ -1761,10 +1800,26 @@ function renderPlayAction(game, className, label, extraAttrs = "") {
     return `<span class="${className} no-mobile-link" aria-disabled="true">📵 Mobilde oynanmaz</span>`;
   }
   if (game.download) {
-    const size = game.downloadSize ? ` <small>${game.downloadSize}</small>` : "";
-    return `<a class="${className} download-link" href="${game.download}" download data-play-game="${game.slug}" data-download-title="${game.title}" ${extraAttrs}><i class="download-icon" aria-hidden="true"></i>İndir${size}</a>`;
+    const file = gameDownloadFor(game);
+    const size = file.size ? ` <small>${file.size}</small>` : "";
+    return `<a class="${className} download-link" href="${file.href}" download data-play-game="${game.slug}" data-download-title="${game.title}" data-download-platform="${file.platform}" ${extraAttrs}><i class="download-icon" aria-hidden="true"></i>İndir${size}</a>`;
   }
   return `<a class="${className}" href="${game.path}" data-play-game="${game.slug}" ${extraAttrs}>${label}</a>`;
+}
+
+// Oyun penceresindeki indirme notu: bu bilgisayara göre nasıl açılır + üç platformun bağlantısı.
+function renderDownloadNote(game) {
+  const file = gameDownloadFor(game);
+  const howTo = {
+    windows: `${game.mobileNote} Windows "bilinmeyen yayıncı" uyarısı verirse <b>Ek bilgi → Yine de çalıştır</b>'a bas.`,
+    mac: `Mac sürümü: zip'i aç, <b>${game.title}</b> uygulamasına çift tıkla (Intel ve Apple Silicon, macOS 11+). İlk açılışta macOS doğrulayamadığını söylerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>'a bas; bir kez yeter.`,
+    linux: `Linux sürümü: zip'i aç, <b>.x86_64</b> dosyasına çift tıkla. Açılmazsa sağ tık → <b>Program olarak çalıştır</b> ya da terminalde <code>chmod +x</code> yap. 64 bit Linux ve OpenGL 3.3 gerekir.`,
+  }[file.platform];
+  const others = game.downloads?.mac
+    ? `<span class="download-platforms">Başka bilgisayar: ${Object.entries(game.downloads).map(([platform, item]) =>
+      `<a href="${item.href}" download data-play-game="${game.slug}" data-download-title="${game.title}" data-download-platform="${platform}"${platform === file.platform ? ' aria-current="true"' : ""}>${PC_PLATFORM_NAMES[platform]}${item.size ? ` <small>${item.size}</small>` : ""}</a>`).join(" · ")}</span>`
+    : "";
+  return `<p class="download-note">💻 ${howTo} ${others}</p>`;
 }
 
 function getDailyGame() {
@@ -1775,7 +1830,7 @@ function getDailyGame() {
 function renderDailyGame() {
   const game = getDailyGame();
   return `
-    <a class="daily-game-card" href="${game.download ? (isPhoneOrTablet() ? "#oyunlar" : game.download) : game.path}" ${game.download && !isPhoneOrTablet() ? `download data-download-title="${game.title}"` : ""} data-play-game="${game.slug}">
+    <a class="daily-game-card" href="${game.download ? (isPhoneOrTablet() ? "#oyunlar" : gameDownloadFor(game).href) : game.path}" ${game.download && !isPhoneOrTablet() ? `download data-download-title="${game.title}" data-download-platform="${gameDownloadFor(game).platform}"` : ""} data-play-game="${game.slug}">
       <span class="daily-game-label">🎮 Günün Oyunu</span>
       <span class="daily-game-body">
         <strong>${game.title}</strong>
@@ -3724,8 +3779,8 @@ function renderModal(game) {
     </div>
     ${game.download
       ? isPhoneOrTablet()
-        ? `<p class="download-note is-mobile">📵 <b>Mobilde oynanmaz.</b> ${game.title} artık bilgisayar oyunu: Windows bir bilgisayardan siteye girip İndir'e bas.</p>`
-        : `<p class="download-note">💻 ${game.mobileNote} Windows "bilinmeyen yayıncı" uyarısı verirse <b>Ek bilgi → Yine de çalıştır</b>'a bas.</p>`
+        ? `<p class="download-note is-mobile">📵 <b>Mobilde oynanmaz.</b> ${game.title} artık bilgisayar oyunu: ${game.downloads?.mac ? "Windows, Mac ya da Linux" : "Windows"} bir bilgisayardan siteye girip İndir'e bas.</p>`
+        : renderDownloadNote(game)
       : ""}
     <section class="modal-section full modal-progress">
       <h3>Oyun ilerlemesi</h3>
