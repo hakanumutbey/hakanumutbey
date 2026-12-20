@@ -185,15 +185,15 @@ svg { fill: currentColor; }
 .hero h2 span { color: #29b8ff; text-shadow: 0 0 22px rgba(41, 184, 255, 0.55); }
 .hero-copy > p:not(.os-note) { margin: 0 0 30px; font-size: 20px; line-height: 1.5; color: #dbe6ff; max-width: 560px; animation: up 0.7s 0.24s both; }
 
-.os-row { display: flex; gap: 14px; animation: up 0.7s 0.32s both; }
+.os-row { display: flex; flex-wrap: wrap; gap: 14px; animation: up 0.7s 0.32s both; }
 .os {
   --c: var(--blue);
   position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 190px;
+  max-width: 260px;
   padding: 12px 14px;
   border-radius: 14px;
   border: 2px solid var(--c);
@@ -552,7 +552,7 @@ svg { fill: currentColor; }
 }
 @media (max-width: 560px) {
   .os-row { flex-wrap: wrap; }
-  .os { flex: 1 1 100%; }
+  .os { flex: 1 1 100%; max-width: none; }
   .hero h1 { white-space: normal; }
   .stage { transform: scale(0.6); margin: -80px 0 -120px; }
   .features { grid-template-columns: 1fr; }
