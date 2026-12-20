@@ -215,5 +215,22 @@ async function injectGameTools(filePath) {
   } else {
     html = html.replace("</body>", `  <script type="module" src="/site-game-tools.js?v=${buildId}"></script>\n  </body>`);
   }
+  html = injectLanguage(html, filePath);
   await writeFile(filePath, html, "utf8");
+}
+
+// Dil motoru (public/dil/dil.js) her oyunun <head>'inin en basina, oyun kodundan once
+// yuklenir: canvas ve alert yamalari oyun baslamadan yerinde olmali. Ardindan ortak
+// sozluk ve varsa oyunun kendi sozlugu (public/dil/oyunlar/<slug>.js) gelir.
+function injectLanguage(html, filePath) {
+  if (html.includes("/dil/dil.js")) return html;
+  const rel = filePath.slice(distGamesRoot.length + 1).split(/[\\/]/);
+  const slug = rel[0];
+  const tags = [`<script src="/dil/dil.js?v=${buildId}"></script>`, `<script src="/dil/ortak-en.js?v=${buildId}"></script>`];
+  if (existsSync(join(root, "public", "dil", "oyunlar", `${slug}.js`))) {
+    tags.push(`<script src="/dil/oyunlar/${slug}.js?v=${buildId}"></script>`);
+  }
+  const block = `\n  ${tags.join("\n  ")}`;
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => m + block);
+  return html.replace(/<html[^>]*>/i, (m) => m + block);
 }

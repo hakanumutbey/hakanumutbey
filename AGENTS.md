@@ -33,6 +33,16 @@ Bu repo `hakanumutbey` GitHub profil reposu ve ayni zamanda `https://hakorocks.a
 - Oyun Vite veya baska build istiyorsa `scripts/build-games.mjs` guncellenmelidir.
 - Oyun linkleri canli sitede `/oyunlar/yeni-oyun-adi/` seklinde calismalidir.
 
+## Dil secici (Turkce / English)
+
+- Her oyunda sol altta TR/EN dugmesi vardir. `scripts/build-games.mjs` her oyun `index.html`'ine `<head>` basinda `/dil/dil.js`, `/dil/ortak-en.js` ve varsa `/dil/oyunlar/<oyun-adi>.js` ekler.
+- `public/dil/dil.js` calisma aninda ceviri yapar: DOM metinleri, `placeholder`/`title` gibi ozellikler, canvas `fillText`, `alert`/`confirm`, `document.title`. Secilen dil `localStorage` `hakorocks-dil` anahtarinda durur ve degistirilene kadar butun oyunlarda gecerlidir.
+- Sozlukler `public/dil/oyunlar/<oyun-adi>.js` icindedir: `HakoDil.add({ "Turkce": "English" })`, degiskenli metinler icin `{0}` kaliplari (`"Skor: {0}": "Score: {0}"`). `<b>` gibi etiketlerle bolunmus cumleler icin `HakoDil.addHtml({ "ogenin duz metni": "English <b>HTML</b>" })`.
+- Kisi, karakter, robot, arac, sehir, gezegen ve diger yer adlari ile oyun adlari cevrilmez (Hakan'in istegi). Gercek Dunya ve Ay Ingilizcede Earth / Moon olur.
+- Kendi coklu dil sistemi olan oyun (`robot-avcisi`) sozluk yerine `hakorocks-dil` anahtarini okur; `<html data-dil-yenile>` dil degisince sayfayi yeniler.
+- Oyuncu sohbetleri cevrilmez (`data-no-ceviri` veya `translate="no"`).
+- Yeni oyun eklenince `public/dil/oyunlar/<oyun-adi>.js` sozlugu da yazilmalidir. Tarayici konsolunda EN secikken `HakoDil.eksik()` cevrilmemis Turkce metinleri listeler.
+
 ## Yeni proje ekleme
 
 - Yeni proje `projeler/proje-adi/` altina eklenmelidir.

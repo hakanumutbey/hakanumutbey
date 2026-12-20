@@ -40,22 +40,38 @@ export const DEFAULT_SETTINGS = Object.freeze({
   }
 });
 
+// Sitenin ortak dil secimi (public/dil/dil.js): butun Hakorocks oyunlari bu anahtari okur.
+// Oyun icinde Turkce/Ingilizce secilince site anahtari da guncellenir; diger diller oyuna ozeldir.
+const SITE_LANG_KEY = "hakorocks-dil";
+
 export class SettingsSystem {
   load() {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return cloneDefaults();
+    if (!raw) return applySiteLanguage(cloneDefaults());
 
     try {
-      return sanitizeSettings(JSON.parse(raw));
+      return applySiteLanguage(sanitizeSettings(JSON.parse(raw)));
     } catch {
       localStorage.removeItem(SETTINGS_KEY);
-      return cloneDefaults();
+      return applySiteLanguage(cloneDefaults());
     }
   }
 
   save(settings) {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(sanitizeSettings(settings)));
+    if (settings.language === "tr" || settings.language === "en") {
+      try { localStorage.setItem(SITE_LANG_KEY, settings.language); } catch {}
+    }
   }
+}
+
+function applySiteLanguage(settings) {
+  let site = null;
+  try { site = localStorage.getItem(SITE_LANG_KEY); } catch {}
+  if ((site === "tr" || site === "en") && (settings.language === "tr" || settings.language === "en")) {
+    settings.language = site;
+  }
+  return settings;
 }
 
 function cloneDefaults() {
