@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/build-games.mjs",
+    "build": "vite build && node scripts/build-games.mjs && node scripts/build-launcher-catalog.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "serve": "node server.mjs"
   },

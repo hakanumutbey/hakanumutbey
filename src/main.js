@@ -3,6 +3,7 @@ import "./styles.css";
 import "./polish.css";
 import "./polish.js";
 import "./download-screen.js";
+import { renderLauncherPromo, launcherDownloadButton } from "./launcher-promo.js";
 import {
   BUILD_VERSION,
   communityEvents,
@@ -1294,6 +1295,7 @@ document.querySelector("#app").innerHTML = `
           <div class="hero-actions">
             <button class="button primary" type="button" data-random-game>Rastgele oyun</button>
             <a class="button secondary" href="#fragman">Fragmanı izle</a>
+            ${isPhoneOrTablet() ? "" : launcherDownloadButton("Launcher indir")}
           </div>
           ${isPhoneOrTablet() ? "" : `<div class="download-strip" aria-label="Bilgisayar oyunları">
             <span class="download-strip-label">💻 Bilgisayara indir</span>
@@ -1323,12 +1325,10 @@ document.querySelector("#app").innerHTML = `
 
 
     <section class="section launcher-section" id="launcher" aria-labelledby="launcher-title">
-      <div class="section-heading">
-        <p class="eyebrow">Hakorocks Launcher</p>
-        <h2 id="launcher-title">Oyun konsolu gibi hızlı seçim merkezi.</h2>
-        <p class="section-note">
-          Devam et, favorilerini aç, rastgele oyuna gir veya arama yap. Oyunlar tek ekranda karşılaştırılır.
-        </p>
+      ${renderLauncherPromo(games, isPhoneOrTablet())}
+      <div class="section-heading hl-hub-heading">
+        <p class="eyebrow">Tarayıcıda hızlı seçim</p>
+        <h3>Devam et, favorilerini aç, rastgele oyuna gir veya arama yap.</h3>
       </div>
       <div data-launcher-hub>
         ${renderLauncherHub()}
