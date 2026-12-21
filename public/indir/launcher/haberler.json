@@ -1,0 +1,40 @@
+[
+ {
+  "id": "launcher-v4",
+  "date": "2026-12-21",
+  "tag": "Launcher",
+  "title": "Launcher 4: Mini oyunlar, başarımlar ve seviyeler!",
+  "text": "Store Mini'deki oyunlar artık Launcher'dan iniyor. Her oyunun 5 başarımı var, oyunun sayfasında görünüyor. Oynadıkça XP kazanıp seviye atlıyorsun; rozetlerin ve seviyen arkadaşlarının ekranında da çıkıyor. Launcher'ı kapatınca saatin yanındaki tepside bekliyor, arkadaşın çağırınca ekranın köşesinde haber veriyor."
+ },
+ {
+  "id": "launcher-v3",
+  "date": "2026-12-21",
+  "tag": "Launcher",
+  "title": "Arkadaşlar geldi",
+  "text": "Hakorocks hesabınla gir, arkadaşlarını kullanıcı adıyla bul, hazır mesajlarla yazış. Ultimate Car Drive'da Çağır'a bas, arkadaşın Evet derse aynı odada buluşun.",
+  "game": "ultimate-car-drive"
+ },
+ {
+  "id": "ucd-v12",
+  "date": "2026-12-21",
+  "tag": "Güncelleme",
+  "title": "Ultimate Car Drive v12",
+  "text": "Launcher'dan çağrılınca oyun doğrudan online odaya giriyor. Oda henüz kurulmadıysa bir dakika bekleyip tekrar deniyor.",
+  "game": "ultimate-car-drive"
+ },
+ {
+  "id": "mac-linux",
+  "date": "2026-12-20",
+  "tag": "Duyuru",
+  "title": "Mac ve Linux sürümleri",
+  "text": "İndirmeli oyunların hepsinin artık Mac ve Linux paketleri de var. Sitedeki oyun sayfalarından indirebilirsin."
+ },
+ {
+  "id": "denizdeki-yasam-v7",
+  "date": "2026-12-20",
+  "tag": "Güncelleme",
+  "title": "Denizdeki Yaşam: 15 bölümün hepsi hazır",
+  "text": "Dedenin denizaltısı Martı'nın hikâyesi tamamlandı. Oyun kendini güncelliyor, sadece aç ve oyna.",
+  "game": "denizdeki-yasam"
+ }
+]

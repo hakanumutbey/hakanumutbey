@@ -273,11 +273,29 @@ function launcherOnline(id) {
 
 function launcherFriend(account) {
   const p = launcherOnline(account.id);
-  return { id: account.id, nick: account.nickname || account.name, online: Boolean(p), game: p?.game || "" };
+  return { id: account.id, nick: account.nickname || account.name, online: Boolean(p), game: p?.game || "", ...launcherProfile(account) };
 }
 
 function launcherMe(account) {
-  return { id: account.id, nick: account.nickname || account.name };
+  return { id: account.id, nick: account.nickname || account.name, ...launcherProfile(account) };
+}
+
+// Launcher seviyesi ve rozetleri: Launcher hesaplar, arkadaşlar görsün diye burada saklanır.
+function launcherProfile(account) {
+  const l = account.launcher || {};
+  return { level: Number(l.level) || 1, badges: Array.isArray(l.badges) ? l.badges : [] };
+}
+
+function launcherSetProfile(account, body) {
+  if (body.level === undefined && body.badges === undefined) return false;
+  const level = Math.max(1, Math.min(999, Math.floor(Number(body.level) || 1)));
+  const badges = Array.isArray(body.badges)
+    ? [...new Set(body.badges.filter((b) => typeof b === "string" && /^[a-z0-9-]{2,24}$/.test(b)))].slice(0, 24)
+    : [];
+  const old = account.launcher || {};
+  if (old.level === level && JSON.stringify(old.badges || []) === JSON.stringify(badges)) return false;
+  account.launcher = { level, badges };
+  return true;
 }
 
 function launcherCleanInvites() {
@@ -400,8 +418,10 @@ async function handleLauncherApi(request, response, url) {
   }
 
   if (route === "state") {
-    const game = LAUNCHER_ONLINE_GAMES[body.game] ? body.game : "";
+    // Oynadığı oyun: herhangi bir Hakorocks oyunu olabilir (arkadaşlar "... oynuyor" görür).
+    const game = typeof body.game === "string" && /^[a-z0-9-]{2,40}$/.test(body.game) ? body.game : "";
     launcherPresence.set(me.id, { at: Date.now(), game });
+    if (launcherSetProfile(me, body)) await writeJson("accounts.json", accounts);
     sendJson(response, launcherState(me, Boolean(body.quick)));
     return;
   }
@@ -2050,6 +2070,22 @@ server.listen(port, () => {
 
 async function handleApi(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
+  // Launcher, Store Mini oyunlarını bilgisayarda http://127.0.0.1:4782x adresinden açar; o oyunlar
+  // skor ve hesap için siteye buradan ulaşır.
+  const origin = String(request.headers.origin || "");
+  if (/^http:\/\/(127\.0\.0\.1|localhost):478[2-3]\d$/.test(origin)) {
+    response.setHeader("Access-Control-Allow-Origin", origin);
+    response.setHeader("Vary", "Origin");
+    if (request.method === "OPTIONS") {
+      response.writeHead(204, {
+        "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+      });
+      response.end();
+      return;
+    }
+  }
   if (url.pathname.startsWith("/api/launcher/")) {
     await handleLauncherApi(request, response, url);
     return;
