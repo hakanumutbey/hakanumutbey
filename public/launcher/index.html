@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hakorocks Launcher · Hakorocks Studio</title>
-<meta name="description" content="Hakorocks Studio oyunlarını tek uygulamadan indir, güncelle ve oyna.">
-<link rel="stylesheet" href="/launcher/launcher.css?v=2">
+<meta name="description" content="Hakorocks Studio oyunlarını tek uygulamadan indir, güncelle ve oyna. Reklamsız ve ücretsiz.">
+<link rel="stylesheet" href="/launcher/launcher.css?v=3">
 </head>
 <body>
 <header class="nav">
@@ -14,94 +14,82 @@
     <span class="brand-text">Hakorocks<b>Studio</b></span>
   </a>
   <nav class="links">
-    <a href="/"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Ana Sayfa</a>
-    <a href="/#oyunlar"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.3 1.1L14.5 16h-5l-2.3 2.1A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7Zm0 3v1.5H5.5v1H7V14h1v-1.5h1.5v-1H8V10Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>Oyunlar</a>
-    <a class="on" href="/launcher/"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 2.3L5.6 7.8 12 11.3l6.4-3.5ZM5 9.5v6.3l6 3.4v-6.4Zm14 0-6 3.3v6.4l6-3.4Z"/></svg>Launcher</a>
-    <a href="/#hakkimda"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1 6h2v7h-2Zm0-3h2v2h-2Z"/></svg>Hakkımda</a>
-    <a href="/#haberler"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l7 5V5L6 10Zm13-2a5 5 0 0 1 0 8l-1.2-1.6a3 3 0 0 0 0-4.8Z"/></svg>Haberler</a>
+    <a href="/">Ana Sayfa</a>
+    <a href="#ozellikler">Özellikler</a>
+    <a href="#oyunlar">Oyunlar</a>
+    <a href="#sss">Sorular</a>
   </nav>
   <a class="login" href="/#hesap"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg></span>Hesabım</a>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="sky" aria-hidden="true">
-      <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
-      <i class="pillar p1"></i><i class="pillar p2"></i><i class="pillar p3"></i><i class="pillar p4"></i>
-      <i class="city"></i>
-    </div>
+  <!-- Yıldızların kaydığı gökyüzü, ortada isim, siyah panele düşen "Launcher'ı yükle" -->
+  <section class="space">
+    <canvas class="sky" data-sky aria-hidden="true"></canvas>
+    <div class="space-inner">
+      <span class="pill"><i></i>Hakorocks Launcher · v2</span>
+      <h1 class="title" data-title>Hakorocks <em>Studio</em></h1>
+      <p class="lead">Bütün oyunlarımız tek uygulamada. İndir, kur, oyna.</p>
 
-    <div class="hero-copy">
-      <span class="pill"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg>Hakorocks Studio<svg class="tick" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1.2 13.6 6.4-6.4-1.4-1.4-5 5-2.3-2.3-1.4 1.4Z"/></svg></span>
-      <h1>Hakorocks <em>Studio</em></h1>
-      <h2>Tüm oyunlar, <span>tek yer!</span></h2>
-      <p>Hakorocks Studio oyunlarını kolayca indir, güncelle ve oyna. Yepyeni Launcher ile oyun dünyasına adım at!</p>
-
-      <div class="os-row">
-        <a class="os os-win" href="/indir/hakorocks-launcher-kurulum.exe" download="Hakorocks Launcher Kurulum.exe">
-          <svg class="os-ico" viewBox="0 0 24 24"><path d="M2 4.5 10.5 3.3v8.2H2Zm9.5-1.3L22 1.8v9.7H11.5ZM2 12.5h8.5v8.2L2 19.5Zm9.5 0H22v9.7l-10.5-1.4Z"/></svg>
-          <span>Windows<br>İçin İndir</span>
-          <svg class="dl" viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6ZM4 19h16v2H4Z"/></svg>
+      <div class="panel-black">
+        <a class="drop" href="/indir/hakorocks-launcher-kurulum.exe" download="Hakorocks Launcher Kurulum.exe" data-drop>
+          <i class="trail" aria-hidden="true"></i>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5 10.5 3.3v8.2H2Zm9.5-1.3L22 1.8v9.7H11.5ZM2 12.5h8.5v8.2L2 19.5Zm9.5 0H22v9.7l-10.5-1.4Z"/></svg>
+          <span><b>Launcher'ı yükle</b><small>Windows · 17 KB</small></span>
         </a>
-        <button class="os mac" type="button" data-soon="Mac">
-          <svg class="os-ico" viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4.1ZM13.9 5c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.2.1 2.3-.6 3-1.5Z"/></svg>
-          <span>Mac İçin<br>İndir</span>
-          <b class="soon">Yakında</b>
-        </button>
-        <button class="os lin" type="button" data-soon="Linux">
-          <span class="os-ico tux" aria-hidden="true">🐧</span>
-          <span>Linux İçin<br>İndir</span>
-          <b class="soon">Yakında</b>
-        </button>
+        <a class="mobile" href="/#oyunlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 3v13h10V5Zm4 14.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"/></svg>
+          <span><b>Mobilden oyna</b><small>Tarayıcıda, indirmeden</small></span>
+        </a>
       </div>
-      <p class="os-note" data-os-note>Windows 10 ve 11 · kurulum dosyası 17 KB · masaüstüne kısayol koyar</p>
+      <p class="os-note" data-os-note>Kurulum masaüstüne kısayol koyar · Windows 10 ve 11</p>
     </div>
+    <a class="scroll-hint" href="#ozellikler" aria-label="Aşağı kaydır"><i></i></a>
+  </section>
 
-    <div class="stage" aria-hidden="true">
-      <div class="scene">
-        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-        <div class="bigh" data-bigh>
-          <svg class="face" viewBox="0 0 100 110"><use href="#h-face"/></svg>
-        </div>
-        <div class="base b1"></div><div class="base b2"></div><div class="base b3"></div>
-      </div>
-      <div class="floor-glow"></div>
+  <!-- Özelliklerimiz -->
+  <section class="block" id="ozellikler">
+    <p class="kicker">Neden Hakorocks?</p>
+    <h2>Özelliklerimiz</h2>
+    <div class="feats">
+      <div class="feat"><b>Reklamsız oyun</b><span>Oyunun ortasında reklam yok, bekleme yok. Sadece oyun.</span></div>
+      <div class="feat"><b>Linux ve Mac uyumlu</b><span>Büyük oyunların Mac ve Linux sürümleri de var.</span></div>
+      <div class="feat"><b>Tamamen ücretsiz</b><span>Bütün oyunlar ve Launcher bedava.</span></div>
+      <div class="feat"><b>Türkçe ve İngilizce</b><span>Oyunlarda dil seçici var, istediğin dilde oyna.</span></div>
+      <div class="feat"><b>Otomatik güncelleme</b><span>Yeni sürüm gelince Oyna düğmesi Güncelle olur, tek tıkla yenilenir.</span></div>
+      <div class="feat"><b>Online oyunlar</b><span>Ultimate Car Drive gibi oyunlarda arkadaşlarınla birlikte oyna.</span></div>
     </div>
   </section>
 
-  <section class="features">
-    <div><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg><p><b>Hızlı ve Kolay</b>Kurulum</p></div>
-    <div><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5Zm-1.2 14-4-4 1.4-1.4 2.6 2.6 5-5 1.4 1.4Z"/></svg><p><b>Güvenli ve Stabil</b>İndirme</p></div>
-    <div><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.3 1.1L14.5 16h-5l-2.3 2.1A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7Zm0 3v1.5H5.5v1H7V14h1v-1.5h1.5v-1H8V10Zm9.5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg><p><b>Tek Launcher ile</b>Tüm Oyunlar</p></div>
-    <div><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><p><b>Düzenli</b>Güncellemeler</p></div>
+  <!-- 3 adımda kurulum -->
+  <section class="block steps-block">
+    <p class="kicker">Çok kolay</p>
+    <h2>3 adımda kurulum</h2>
+    <ol class="steps">
+      <li><span class="st-ico st-dl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6ZM4 19h16v2H4Z"/></svg></span><b>İndir</b><span>Yukarıdaki "Launcher'ı yükle" düğmesine bas. 17 KB'lık kurulum dosyası iner.</span></li>
+      <li><span class="st-ico st-gear" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8ZM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg></span><b>Kur</b><span>Dosyayı aç. Launcher kendini kurar ve masaüstüne kısayol koyar.</span></li>
+      <li><span class="st-ico st-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5Z"/></svg></span><b>Oyna</b><span>Store'dan bir oyun seç, İndir'e bas, sonra Oyna. Zip yok, klasör yok.</span></li>
+    </ol>
   </section>
 
-  <section class="card-wrap">
-    <div class="lcard">
-      <div class="lcard-h" aria-hidden="true"><svg viewBox="0 0 100 110"><use href="#h-face"/></svg></div>
-      <div class="lcard-copy">
-        <h3>Hakorocks Studio <em>Launcher</em></h3>
-        <p>Oyun dünyasına bir adım daha yaklaş.</p>
-        <a class="more" href="#icinde">Daha Fazla Bilgi <svg viewBox="0 0 24 24"><path d="M13 5 20 12l-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6Z"/></svg></a>
-      </div>
-      <ul class="checks">
-        <li>Tüm oyunlar tek yerde</li>
-        <li>Otomatik güncellemeler</li>
-        <li>Modern ve şık arayüz</li>
-      </ul>
-      <i class="streak s1"></i><i class="streak s2"></i><i class="streak s3"></i>
-    </div>
+  <!-- Öne çıkan oyunlar -->
+  <section class="block" id="oyunlar">
+    <p class="kicker">Store Pro</p>
+    <h2>Öne çıkan oyunlar</h2>
+    <p class="sub">Launcher'dan tek tıkla inerler. İstersen buradan da indirebilirsin.</p>
+    <div class="games" data-games><p class="muted">Oyunlar yükleniyor…</p></div>
   </section>
 
+  <!-- Launcher'ın içi -->
   <section class="inside" id="icinde">
     <div class="inside-copy">
       <p class="kicker">Launcher'ın içi</p>
-      <h3>İndir'e bas, gerisini Launcher yapar.</h3>
+      <h2>İndir'e bas, gerisini Launcher yapar.</h2>
       <ol>
         <li><b>Store Pro ve Store Mini</b>Büyük Godot oyunları ve küçük hızlı oyunlar iki ayrı mağazada.</li>
-        <li><b>Tek tıkla kurulum</b>Oyun gizli Launcher klasörüne iner ve kendiliğinden açılır. Zip yok, klasör yok.</li>
-        <li><b>Güncelle düğmesi</b>Yeni sürüm gelince Oyna düğmesi Güncelle olur, eski sürüm silinir.</li>
-        <li><b>Oyunlarım ve Hesabım</b>Kurduğun oyunlar, oynama süren ve profil rengin.</li>
+        <li><b>Steam gibi kütüphane</b>Oyunların alt alta, seçtiğin oyunun büyük bilgi ekranı: oynama süren, diskte kapladığı yer, sürümü.</li>
+        <li><b>Hız ve kalan süre</b>İnerken "12 MB/sn · 2 dk kaldı" yazar.</li>
+        <li><b>Tema rengi ve sesler</b>Hesabım'dan mor, mavi, yeşil ya da turuncu tema seç; sesleri aç ya da kapat.</li>
       </ol>
       <p class="count" data-count></p>
     </div>
@@ -127,8 +115,36 @@
           <div class="w-card" style="--hi:#f59e0b;--lo:#3d1607;--d:.24s"><div class="w-cover"><span>PRO</span><b>Zaman Saati</b></div><div class="w-foot"><span>Hikâye Macerası</span><i class="upd">Güncelle</i></div></div>
           <div class="w-card" style="--hi:#ef4444;--lo:#300808;--d:.36s"><div class="w-cover"><span>PRO</span><b>Üç Toprağın Ateşi</b></div><div class="w-foot"><span>Strateji</span><i class="busy">İniyor</i></div></div>
         </div>
-        <div class="w-prog"><span>Üç Toprağın Ateşi iniyor</span><div><i></i></div></div>
+        <div class="w-prog"><span>Üç Toprağın Ateşi · 12 MB/sn · 2 dk kaldı</span><div><i></i></div></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Yakında gelenler -->
+  <section class="block" id="yakinda">
+    <p class="kicker">Yolda</p>
+    <h2>Yakında gelenler</h2>
+    <div class="soon-list" data-soon><p class="muted">Yükleniyor…</p></div>
+  </section>
+
+  <!-- Sık sorulan sorular -->
+  <section class="block faq" id="sss">
+    <p class="kicker">Merak edilenler</p>
+    <h2>Sık sorulan sorular</h2>
+    <details><summary>Launcher bedava mı?</summary><p>Evet. Launcher da içindeki bütün oyunlar da ücretsiz, reklam da yok.</p></details>
+    <details><summary>Bilgisayarıma zarar verir mi?</summary><p>Hayır. Launcher sadece kendi klasörüne Hakorocks oyunlarını kurar, bilgisayarındaki başka hiçbir şeye dokunmaz. Oyunları istediğin zaman Oyunlarım'daki "Oyunu sil" ile kaldırabilirsin.</p></details>
+    <details><summary>Kurarken "Windows bilgisayarınızı korudu" yazdı, ne yapayım?</summary><p>Windows yeni ve küçük programlara böyle bir uyarı gösterir. "Ek bilgi"ye, sonra "Yine de çalıştır"a basman yeter. Emin değilsen bir büyüğüne sor.</p></details>
+    <details><summary>Mac ya da Linux'ta çalışır mı?</summary><p>Launcher şimdilik sadece Windows'ta çalışıyor, Mac ve Linux sürümü yakında. Büyük oyunların Mac ve Linux sürümlerini şimdiden ana sayfadan indirebilirsin.</p></details>
+    <details><summary>İnternet olmadan oynayabilir miyim?</summary><p>Evet. Oyunu bir kere indirdikten sonra internet olmadan da açılır. Yeni oyun indirmek ve güncellemek için internet lazım.</p></details>
+    <details><summary>Oyunlar nereye kuruluyor?</summary><p>Bilgisayarındaki gizli "Hakorocks Launcher" klasörüne. Hiçbir dosyaya tıklaman gerekmez, Oyna'ya basınca Launcher oyunu kendisi açar.</p></details>
+    <details><summary>Launcher'ı nasıl silerim?</summary><p>Önce Oyunlarım'dan oyunları sil. Sonra masaüstündeki kısayolu ve %LOCALAPPDATA% içindeki "Hakorocks Launcher" klasörünü silmen yeter.</p></details>
+  </section>
+
+  <section class="final">
+    <h2>Hazır mısın?</h2>
+    <div class="final-row">
+      <a class="final-btn" href="/indir/hakorocks-launcher-kurulum.exe" download="Hakorocks Launcher Kurulum.exe">Launcher'ı yükle</a>
+      <a class="final-btn ghost" href="/#oyunlar">Mobilden oyna</a>
     </div>
   </section>
 </main>
@@ -138,34 +154,6 @@
   <span>Launcher bilgisayarına sadece Hakorocks oyunlarını kurar, başka bir şeye dokunmaz.</span>
 </footer>
 
-<div class="toast" data-toast hidden></div>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9be7ff"/>
-      <stop offset=".45" stop-color="#2f8bff"/>
-      <stop offset="1" stop-color="#1747d8"/>
-    </linearGradient>
-    <symbol id="h-face" viewBox="0 0 100 110">
-      <polygon points="0,0 32,0 32,40 68,40 68,0 100,0 100,110 68,110 68,68 32,68 32,110 0,110" fill="url(#hg)"/>
-      <polygon points="0,0 32,0 14,30" fill="#fff" opacity=".28"/>
-      <polygon points="0,0 14,30 0,52" fill="#bff3ff" opacity=".22"/>
-      <polygon points="32,0 32,40 14,30" fill="#06248f" opacity=".25"/>
-      <polygon points="68,0 100,0 86,22" fill="#fff" opacity=".3"/>
-      <polygon points="86,22 100,0 100,60" fill="#062aa8" opacity=".3"/>
-      <polygon points="68,0 86,22 68,40" fill="#9be7ff" opacity=".22"/>
-      <polygon points="32,40 68,40 50,54" fill="#fff" opacity=".22"/>
-      <polygon points="32,68 50,54 68,68" fill="#06248f" opacity=".28"/>
-      <polygon points="0,52 14,30 32,40 32,80" fill="#5ac8ff" opacity=".18"/>
-      <polygon points="0,110 0,80 20,96" fill="#082c9e" opacity=".35"/>
-      <polygon points="68,110 68,68 86,90" fill="#7fdcff" opacity=".2"/>
-      <polygon points="86,90 100,60 100,110" fill="#04208a" opacity=".3"/>
-      <polygon points="0,0 32,0 32,40 68,40 68,0 100,0 100,110 68,110 68,68 32,68 32,110 0,110" fill="none" stroke="#c9f5ff" stroke-width="1.6" stroke-linejoin="round"/>
-    </symbol>
-  </defs>
-</svg>
-
-<script src="/launcher/launcher.js?v=2" defer></script>
+<script src="/launcher/launcher.js?v=3" defer></script>
 </body>
 </html>
