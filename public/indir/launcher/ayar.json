@@ -1,5 +1,5 @@
 {
-    "version":  2,
+    "version":  3,
     "zip":  "/indir/hakorocks-launcher.zip",
     "installer":  "/indir/hakorocks-launcher-kurulum.exe",
     "size":  "36 MB"

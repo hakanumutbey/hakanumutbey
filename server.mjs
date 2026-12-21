@@ -205,6 +205,359 @@ let securityLogRaw = await readJson("security-log.json", []);
 let securityLog = Array.isArray(securityLogRaw) ? securityLogRaw.slice(0, 200) : [];
 securityLogRaw = null;
 
+// --- Hakorocks Launcher: hesap, arkadaşlar, hazır mesajlar, oyuna çağırma ---
+// Launcher sitedeki hesapları kullanır (aynı kullanıcı adı ve şifre) ama sitenin sessionId
+// bağını bozmaz: her istek hesabın authToken'ı ile gelir.
+// GÜVENLİK: Hakorocks oyuncularının çoğu çocuk. Launcher'da serbest yazı YOK. Bir mesaj sadece
+// LAUNCHER_QUICK listesindeki bir sıra numarasıdır; metni sunucu kendisi koyar. Mesaj ve davet
+// sadece kabul edilmiş arkadaşlar arasında gider. Bu listeye serbest metin alanı eklemeyin.
+const LAUNCHER_QUICK = [
+  "Merhaba! 👋", "Oynayalım mı? 🎮", "Hadi gel!", "Geliyorum!", "Bekle, 5 dakika ⏳",
+  "Şimdi olmaz, sonra oynarız", "Yarın oynayalım mı?", "Evet!", "Hayır", "Tamam 👍",
+  "GG! 🏆", "Çok iyiydin!", "Bir el daha?", "Kazandım! 😎", "Kaybettim 😅",
+  "Takım olalım!", "Seni çağırdım, gel!", "Oyunu güncelle, öyle gel", "Bağlantım koptu",
+  "Teşekkürler!", "Görüşürüz! 👋", "Yemekteyim 🍽️", "Ödevimi bitirip geliyorum 📚", "İyi geceler 🌙",
+  "😂", "😮", "😢", "😡", "❤️", "🔥", "👍", "👎", "🎉", "🚗", "🤖", "⭐",
+];
+const LAUNCHER_ONLINE_GAMES = { "ultimate-car-drive": "Ultimate Car Drive" };
+const LAUNCHER_ONLINE_MS = 45_000;
+const LAUNCHER_INVITE_MS = 120_000;
+const launcherPresence = new Map(); // accountId -> { at, game }
+const launcherRate = new Map(); // anahtar -> [zaman damgaları]
+let launcherInvites = []; // bellekte: { id, from, to, game, code, status, at }
+let launcherMessages = normalizeLauncherMessages(await readJson("launcher-messages.json", []));
+
+function normalizeLauncherMessages(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((m) => m && typeof m === "object" && Number.isInteger(m.k) && m.k >= 0 && m.k < LAUNCHER_QUICK.length)
+    .map((m) => ({ id: safeText(m.id, 80), from: safeText(m.from, 80), to: safeText(m.to, 80), k: m.k, at: Number(m.at) || 0 }))
+    .filter((m) => m.id && m.from && m.to)
+    .slice(-4000);
+}
+
+function launcherLimited(key, max, windowMs) {
+  const now = Date.now();
+  const list = (launcherRate.get(key) || []).filter((t) => now - t < windowMs);
+  if (list.length >= max) {
+    launcherRate.set(key, list);
+    return true;
+  }
+  list.push(now);
+  launcherRate.set(key, list);
+  if (launcherRate.size > 5000) {
+    for (const [k, v] of launcherRate) if (!v.length || now - v[v.length - 1] > 3_600_000) launcherRate.delete(k);
+  }
+  return false;
+}
+
+function launcherIp(request) {
+  return String(request.headers["x-forwarded-for"] || request.socket.remoteAddress || "").split(",")[0].trim();
+}
+
+function launcherFail(response, status, error, message) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify({ error, message }));
+}
+
+function launcherAccountByToken(token) {
+  const t = safeText(token, 128);
+  if (t.length < 20) return null;
+  return accounts.find((a) => a.authToken && a.authToken === t) || null;
+}
+
+function launcherOnline(id) {
+  const p = launcherPresence.get(id);
+  return p && Date.now() - p.at < LAUNCHER_ONLINE_MS ? p : null;
+}
+
+function launcherFriend(account) {
+  const p = launcherOnline(account.id);
+  return { id: account.id, nick: account.nickname || account.name, online: Boolean(p), game: p?.game || "" };
+}
+
+function launcherMe(account) {
+  return { id: account.id, nick: account.nickname || account.name };
+}
+
+function launcherCleanInvites() {
+  const now = Date.now();
+  launcherInvites = launcherInvites.filter((i) => now - i.at < LAUNCHER_INVITE_MS * 2).slice(-500);
+}
+
+function launcherState(account, wantQuick) {
+  launcherCleanInvites();
+  const now = Date.now();
+  const friends = account.friends.map(accountById).filter(Boolean).map(launcherFriend);
+  friends.sort((a, b) => Number(b.online) - Number(a.online) || a.nick.localeCompare(b.nick, "tr"));
+  const incoming = friendRequests
+    .filter((r) => r.toAccountId === account.id && r.status === "pending")
+    .map((r) => ({ id: r.id, from: accountById(r.fromAccountId) }))
+    .filter((r) => r.from)
+    .map((r) => ({ id: r.id, nick: r.from.nickname || r.from.name }));
+  const outgoing = friendRequests
+    .filter((r) => r.fromAccountId === account.id && r.status === "pending")
+    .map((r) => accountById(r.toAccountId))
+    .filter(Boolean)
+    .map((a) => ({ id: a.id, nick: a.nickname || a.name }));
+  const friendIds = new Set(account.friends);
+  const messages = launcherMessages
+    .filter((m) => (m.from === account.id && friendIds.has(m.to)) || (m.to === account.id && friendIds.has(m.from)))
+    .slice(-150);
+  const invites = launcherInvites
+    .filter((i) => i.to === account.id && i.status === "pending" && now - i.at < LAUNCHER_INVITE_MS)
+    .map((i) => ({ id: i.id, nick: accountById(i.from)?.nickname || "", game: i.game, title: LAUNCHER_ONLINE_GAMES[i.game], left: Math.round((LAUNCHER_INVITE_MS - (now - i.at)) / 1000) }));
+  const answers = launcherInvites
+    .filter((i) => i.from === account.id && i.status !== "pending")
+    .map((i) => ({ id: i.id, nick: accountById(i.to)?.nickname || "", status: i.status, game: i.game }));
+  const out = { me: launcherMe(account), friends, incoming, outgoing, messages, invites, answers, now };
+  if (wantQuick) out.quick = LAUNCHER_QUICK;
+  return out;
+}
+
+function launcherNewCode() {
+  for (let n = 0; n < 50; n++) {
+    let code = "";
+    const bytes = randomBytes(5);
+    for (let i = 0; i < 5; i++) code += UCD_CODE_ALPHABET[bytes[i] % UCD_CODE_ALPHABET.length];
+    if (!ucdRooms.has(code) && !launcherInvites.some((i) => i.code === code)) return code;
+  }
+  return "";
+}
+
+async function handleLauncherApi(request, response, url) {
+  if (request.method !== "POST") {
+    launcherFail(response, 405, "method", "Sadece POST.");
+    return;
+  }
+  const ip = launcherIp(request);
+  if (launcherLimited("ip:" + ip, 120, 60_000)) {
+    launcherFail(response, 429, "slow-down", "Çok hızlı! Biraz bekle.");
+    return;
+  }
+  const body = await readBody(request, 8_000);
+  const route = url.pathname.slice("/api/launcher/".length);
+
+  if (route === "register") {
+    const name = safeText(body.name, 30);
+    const password = normalizePassword(body.password);
+    if (!/^[\p{L}\p{N}_.-]{3,16}$/u.test(name)) {
+      launcherFail(response, 400, "bad-name", "Kullanıcı adı 3-16 harf olmalı; harf, rakam, _ . - kullanabilirsin.");
+      return;
+    }
+    if (password.length < 4) {
+      launcherFail(response, 400, "weak-password", "Şifre en az 4 karakter olmalı.");
+      return;
+    }
+    if (findAccountByHandle(name)) {
+      launcherFail(response, 409, "nickname-taken", "Bu kullanıcı adı alınmış. Başka bir ad dene ya da giriş yap.");
+      return;
+    }
+    if (launcherLimited("reg:" + ip, 5, 3_600_000)) {
+      launcherFail(response, 429, "slow-down", "Bu bilgisayardan çok hesap açıldı. Biraz sonra dene.");
+      return;
+    }
+    const result = registerAccount({ sessionId: "launcher-" + randomBytes(8).toString("hex"), name, nickname: name, password });
+    if (result.error) {
+      launcherFail(response, result.status, result.error, result.message || "Hesap açılamadı.");
+      return;
+    }
+    await writeJson("accounts.json", accounts);
+    sendJson(response, { token: result.account.authToken, ...launcherState(result.account, true) });
+    return;
+  }
+
+  if (route === "login") {
+    const name = safeText(body.name, 40);
+    const password = normalizePassword(body.password);
+    if (launcherLimited("login:" + ip, 10, 300_000)) {
+      launcherFail(response, 429, "slow-down", "Çok fazla deneme. 5 dakika sonra tekrar dene.");
+      return;
+    }
+    if (!name || !password) {
+      launcherFail(response, 400, "invalid-login", "Kullanıcı adı ve şifre gerekli.");
+      return;
+    }
+    const hash = passwordHash(password);
+    const nameKey = name.toLocaleLowerCase("tr-TR");
+    const account = accounts.find((a) => a.passwordHash && a.passwordHash === hash &&
+      (normalizeNickname(a.nickname) === normalizeNickname(name) || String(a.name || "").toLocaleLowerCase("tr-TR") === nameKey));
+    if (!account) {
+      launcherFail(response, 401, "wrong-credentials", "Kullanıcı adı ya da şifre yanlış.");
+      return;
+    }
+    const hadToken = Boolean(account.authToken);
+    ensureAccountAuthToken(account);
+    if (!hadToken) await writeJson("accounts.json", accounts);
+    sendJson(response, { token: account.authToken, ...launcherState(account, true) });
+    return;
+  }
+
+  const me = launcherAccountByToken(body.token);
+  if (!me) {
+    launcherFail(response, 401, "logged-out", "Oturumun kapanmış, tekrar giriş yap.");
+    return;
+  }
+
+  if (route === "state") {
+    const game = LAUNCHER_ONLINE_GAMES[body.game] ? body.game : "";
+    launcherPresence.set(me.id, { at: Date.now(), game });
+    sendJson(response, launcherState(me, Boolean(body.quick)));
+    return;
+  }
+
+  if (route === "logout") {
+    launcherPresence.delete(me.id);
+    sendJson(response, { ok: true });
+    return;
+  }
+
+  if (route === "search") {
+    const q = normalizeNickname(body.q);
+    if (q.length < 2) {
+      sendJson(response, { results: [] });
+      return;
+    }
+    const pending = new Set(friendRequests.filter((r) => r.fromAccountId === me.id && r.status === "pending").map((r) => r.toAccountId));
+    const results = accounts
+      .filter((a) => a.id !== me.id && a.passwordHash && !a.id.startsWith("acct-bot") && normalizeNickname(a.nickname).includes(q))
+      .sort((a, b) => Number(!normalizeNickname(a.nickname).startsWith(q)) - Number(!normalizeNickname(b.nickname).startsWith(q)))
+      .slice(0, 8)
+      .map((a) => ({ id: a.id, nick: a.nickname, friend: me.friends.includes(a.id), sent: pending.has(a.id) }));
+    sendJson(response, { results });
+    return;
+  }
+
+  if (route === "request") {
+    const target = accountById(safeText(body.id, 80));
+    if (!target || target.id === me.id || !target.passwordHash) {
+      launcherFail(response, 404, "user-not-found", "Bu oyuncu bulunamadı.");
+      return;
+    }
+    if (me.friends.includes(target.id)) {
+      launcherFail(response, 409, "already-friends", "Zaten arkadaşsınız.");
+      return;
+    }
+    if (launcherLimited("req:" + me.id, 20, 3_600_000)) {
+      launcherFail(response, 429, "slow-down", "Çok fazla istek gönderdin, biraz bekle.");
+      return;
+    }
+    // Karşı taraf zaten bize istek attıysa doğrudan arkadaş olun.
+    const reverse = friendRequests.find((r) => r.fromAccountId === target.id && r.toAccountId === me.id && r.status === "pending");
+    if (reverse) {
+      reverse.status = "accepted";
+      reverse.updatedAt = new Date().toISOString();
+      addFriendship(me.id, target.id);
+      await writeJson("friend-requests.json", friendRequests);
+      await writeJson("accounts.json", accounts);
+      sendJson(response, launcherState(me, false));
+      return;
+    }
+    if (!friendRequests.some((r) => r.fromAccountId === me.id && r.toAccountId === target.id && r.status === "pending")) {
+      const now = new Date().toISOString();
+      friendRequests = [{ id: createRecordId("req"), fromAccountId: me.id, toAccountId: target.id, message: "", status: "pending", createdAt: now, updatedAt: now }, ...friendRequests].slice(0, 2000);
+      await writeJson("friend-requests.json", friendRequests);
+    }
+    sendJson(response, launcherState(me, false));
+    return;
+  }
+
+  if (route === "respond") {
+    const action = body.action === "accept" ? "accept" : "decline";
+    const req = friendRequests.find((r) => r.id === safeText(body.id, 80) && r.toAccountId === me.id && r.status === "pending");
+    if (!req) {
+      launcherFail(response, 404, "request-not-found", "Bu istek artık yok.");
+      return;
+    }
+    req.status = action === "accept" ? "accepted" : "declined";
+    req.updatedAt = new Date().toISOString();
+    if (action === "accept") addFriendship(req.fromAccountId, me.id);
+    await writeJson("friend-requests.json", friendRequests);
+    await writeJson("accounts.json", accounts);
+    sendJson(response, launcherState(me, false));
+    return;
+  }
+
+  if (route === "unfriend") {
+    const other = accountById(safeText(body.id, 80));
+    if (other) {
+      me.friends = me.friends.filter((id) => id !== other.id);
+      other.friends = other.friends.filter((id) => id !== me.id);
+      launcherInvites = launcherInvites.filter((i) => !((i.from === me.id && i.to === other.id) || (i.from === other.id && i.to === me.id)));
+      await writeJson("accounts.json", accounts);
+    }
+    sendJson(response, launcherState(me, false));
+    return;
+  }
+
+  if (route === "say") {
+    const to = safeText(body.to, 80);
+    const k = Number(body.k);
+    if (!me.friends.includes(to) || !Number.isInteger(k) || k < 0 || k >= LAUNCHER_QUICK.length) {
+      launcherFail(response, 400, "bad-message", "Bu mesaj gönderilemedi.");
+      return;
+    }
+    if (launcherLimited("say:" + me.id, 12, 20_000)) {
+      launcherFail(response, 429, "slow-down", "Biraz yavaş! Çok hızlı mesaj gönderiyorsun.");
+      return;
+    }
+    launcherMessages.push({ id: createRecordId("msg"), from: me.id, to, k, at: Date.now() });
+    if (launcherMessages.length > 4000) launcherMessages = launcherMessages.slice(-3000);
+    await writeJson("launcher-messages.json", launcherMessages);
+    sendJson(response, launcherState(me, false));
+    return;
+  }
+
+  if (route === "invite") {
+    const to = safeText(body.to, 80);
+    const game = LAUNCHER_ONLINE_GAMES[body.game] ? body.game : "";
+    if (!game || !me.friends.includes(to)) {
+      launcherFail(response, 400, "bad-invite", "Bu arkadaşını bu oyuna çağıramazsın.");
+      return;
+    }
+    if (launcherLimited("inv:" + me.id, 10, 60_000)) {
+      launcherFail(response, 429, "slow-down", "Çok hızlı çağırıyorsun, biraz bekle.");
+      return;
+    }
+    launcherCleanInvites();
+    // Oyunun açık ve odan kuruluysa (room) aynı odaya; yakın zamanda çağırdıysan aynı koda; yoksa yeni oda kodu.
+    const room = String(body.room || "").toUpperCase();
+    const live = /^[A-Z2-9]{5}$/.test(room) && ucdRooms.has(room) ? room : "";
+    const open = launcherInvites.find((i) => i.from === me.id && i.game === game && Date.now() - i.at < LAUNCHER_INVITE_MS * 2);
+    const code = live || open?.code || launcherNewCode();
+    if (!code) {
+      launcherFail(response, 503, "no-code", "Oda kodu üretilemedi, tekrar dene.");
+      return;
+    }
+    launcherInvites = launcherInvites.filter((i) => !(i.from === me.id && i.to === to && i.status === "pending"));
+    launcherInvites.push({ id: createRecordId("linv"), from: me.id, to, game, code, status: "pending", at: Date.now() });
+    sendJson(response, { code, game, reused: Boolean(open), ...launcherState(me, false) });
+    return;
+  }
+
+  if (route === "answer") {
+    const inv = launcherInvites.find((i) => i.id === safeText(body.id, 80) && i.to === me.id);
+    if (!inv || inv.status !== "pending" || Date.now() - inv.at > LAUNCHER_INVITE_MS) {
+      launcherFail(response, 404, "invite-gone", "Bu çağrının süresi dolmuş.");
+      return;
+    }
+    inv.status = body.action === "accept" ? "accepted" : "declined";
+    inv.at = Date.now();
+    sendJson(response, { code: inv.status === "accepted" ? inv.code : "", game: inv.game, ...launcherState(me, false) });
+    return;
+  }
+
+  if (route === "seen") {
+    // Çağıran, kabul/ret cevabını gördü: listeden düşür.
+    const ids = Array.isArray(body.ids) ? body.ids.map((x) => safeText(x, 80)) : [];
+    launcherInvites = launcherInvites.filter((i) => !(i.from === me.id && i.status !== "pending" && ids.includes(i.id)));
+    sendJson(response, { ok: true });
+    return;
+  }
+
+  launcherFail(response, 404, "not-found", "Bilinmeyen istek.");
+}
+
 const server = createServer(async (request, response) => {
   try {
     if (request.url.startsWith("/api/")) {
@@ -666,11 +1019,17 @@ ultimateCarDriveSocketServer.on("connection", (socket) => {
     }
     if (msg?.type === "create") {
       ucdLeave(socket);
+      // Launcher'dan "Çağır" ile açılan oyun, launcher'ın verdiği kodla oda kurar.
+      const wanted = String(msg.code || "").toUpperCase().trim();
       let code = "";
-      do {
-        code = "";
-        for (let i = 0; i < 5; i++) code += UCD_CODE_ALPHABET[Math.floor(Math.random() * UCD_CODE_ALPHABET.length)];
-      } while (ucdRooms.has(code));
+      if (wanted.length === 5 && [...wanted].every((ch) => UCD_CODE_ALPHABET.includes(ch)) && !ucdRooms.has(wanted)) {
+        code = wanted;
+      } else {
+        do {
+          code = "";
+          for (let i = 0; i < 5; i++) code += UCD_CODE_ALPHABET[Math.floor(Math.random() * UCD_CODE_ALPHABET.length)];
+        } while (ucdRooms.has(code));
+      }
       const room = { code, members: new Map(), nextId: 2, started: false, createdAt: Date.now() };
       ucdRooms.set(code, room);
       socket.ucdRoom = code;
@@ -1691,6 +2050,10 @@ server.listen(port, () => {
 
 async function handleApi(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
+  if (url.pathname.startsWith("/api/launcher/")) {
+    await handleLauncherApi(request, response, url);
+    return;
+  }
   if (request.method === "GET" && url.pathname === "/api/stats") {
     sendJson(response, currentStats());
     return;
