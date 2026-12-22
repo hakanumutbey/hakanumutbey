@@ -4284,6 +4284,8 @@ function publicAccount(account) {
     updatedAt: account.updatedAt,
     friendCount: friends.length,
     friends,
+    // Launcher seviyesi ve rozetleri: hesap sayfasında ve arkadaş sıralamasında görünür.
+    ...launcherProfile(account),
   };
 }
 

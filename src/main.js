@@ -4,6 +4,7 @@ import "./polish.css";
 import "./polish.js";
 import "./download-screen.js";
 import { renderLauncherPromo, launcherDownloadButton } from "./launcher-promo.js";
+import { renderLauncherAchievements, renderLauncherLevelCard, renderFriendLeaderboard, levelChip, fillHomeNews } from "./launcher-profile.js";
 import {
   BUILD_VERSION,
   communityEvents,
@@ -1411,6 +1412,7 @@ document.querySelector("#app").innerHTML = `
         <h2 id="news-title">Stüdyodaki son gelişmeler.</h2>
         <p class="section-note">Sol tarafta otomatik haber kartları, sağ tarafta public geri bildirim ve şifreli duyuru alanı var.</p>
       </div>
+      <div class="lp-home-news" data-hako-news></div>
       <div class="news-layout">
         <div class="news-grid">
           ${newsItems.map(renderNewsItem).join("")}
@@ -3048,8 +3050,10 @@ function renderAccountDashboard() {
         <div><strong>${invites.length}</strong><span>davet</span></div>
       </div>
       ${renderProfileExtension()}
+      ${renderLauncherLevelCard(account)}
     </div>
     <div class="account-social-grid">
+      ${renderFriendLeaderboard(account, friends)}
       <section class="account-box">
         <h4>Arkadaş ekle</h4>
         <form class="mini-form" data-friend-form>
@@ -3172,7 +3176,7 @@ function renderFriendCard(friend) {
       ${avatarMarkup(friend)}
       <div>
         <strong>${escapeHtml(friend.name)}</strong>
-        <span>@${escapeHtml(friend.nickname)}${adminBadge(friend.nickname)}</span>
+        <span>@${escapeHtml(friend.nickname)}${adminBadge(friend.nickname)} ${levelChip(friend)}</span>
       </div>
     </article>
   `;
@@ -3791,6 +3795,7 @@ function renderModal(game) {
         <span>Son güncelleme: ${extra.lastUpdated}</span>
       </div>
     </section>
+    ${renderLauncherAchievements(game)}
     <div class="modal-grid">
       <section class="modal-section">
         <h3>Canlı durum</h3>
@@ -3815,7 +3820,7 @@ function renderModal(game) {
         ${renderRating(game)}
       </section>
       <section class="modal-section">
-        <h3>Başarımlar</h3>
+        <h3>Oyun içi hedefler</h3>
         <ul class="clean-list">${game.achievements.map((item) => `<li>${item}</li>`).join("")}</ul>
       </section>
       <section class="modal-section">
@@ -6208,6 +6213,10 @@ try {
   void refreshLiveData();
   void initAdminRoom();
   initHeroStars();
+  void fillHomeNews();
+  // /haberler/ sayfasındaki "Oyuna git" buraya ?oyun=<oyun> ile gelir.
+  const linkedGame = new URLSearchParams(location.search).get("oyun");
+  if (linkedGame && gameMap.has(linkedGame)) setTimeout(() => openGameModal(linkedGame), 400);
   setInterval(() => { void refreshLiveData(); }, 10000);
   startPerformanceMonitor();
   startRevealAnimations();

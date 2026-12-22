@@ -1,0 +1,259 @@
+/* Launcher profili: seviye, rozetler, başarımlar, arkadaş sıralaması, haberler. */
+
+.lp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lp-link:hover { text-decoration: underline; }
+
+.lp-hint {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.lp-eyebrow {
+  color: var(--violet);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- Seviye kartı ---- */
+.lp-level {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px 18px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(184, 146, 255, 0.35);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(184, 146, 255, 0.22), transparent 55%),
+    rgba(255, 255, 255, 0.03);
+}
+.lp-level-text h4 { margin: 4px 0; font-size: 1.15rem; }
+.lp-level-text p { margin: 0 0 6px; color: var(--muted); font-size: 0.9rem; }
+
+.lp-ring {
+  --fill: 30;
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: conic-gradient(var(--violet) calc(var(--fill) * 1%), rgba(255, 255, 255, 0.1) 0);
+  animation: lp-ring-in 1s ease-out both;
+}
+.lp-ring::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+}
+.lp-ring span,
+.lp-ring strong { position: relative; line-height: 1; }
+.lp-ring span { color: var(--muted); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+.lp-ring strong { font-size: 2rem; font-weight: 900; }
+
+@keyframes lp-ring-in {
+  from { transform: scale(0.6) rotate(-90deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.lp-badges {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.lp-badge {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  opacity: 0.38;
+  filter: grayscale(1);
+  transition: transform 0.2s, opacity 0.2s;
+}
+.lp-badge b { font-size: 1.4rem; line-height: 1; }
+.lp-badge small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-badge.is-on {
+  opacity: 1;
+  filter: none;
+  border-color: rgba(255, 209, 102, 0.55);
+  background: rgba(255, 209, 102, 0.1);
+}
+.lp-badge:hover { transform: translateY(-3px); opacity: 1; }
+
+/* ---- Oyun ekranındaki başarımlar ---- */
+.lp-ach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lp-ach-head h3 { margin: 0; }
+.lp-ach-head em {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.16);
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-style: normal;
+}
+.lp-ach-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-ach-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  animation: lp-pop 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.lp-ach-list strong { display: block; font-size: 0.95rem; }
+.lp-ach-list span { color: var(--muted); font-size: 0.8rem; }
+.lp-ach-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 209, 102, 0.4), rgba(184, 146, 255, 0.2));
+  font-size: 1.35rem;
+}
+
+@keyframes lp-pop {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---- Arkadaş sıralaması ---- */
+.lp-board-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-board-list li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  animation: lp-pop 0.4s ease-out both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.lp-board-list li.is-me {
+  border: 1px solid rgba(53, 210, 255, 0.45);
+  background: rgba(53, 210, 255, 0.08);
+}
+.lp-board-list strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-board-list strong em { color: var(--cyan); font-size: 0.75rem; font-style: normal; }
+.lp-rank { font-size: 1.2rem; font-weight: 900; text-align: center; }
+.lp-mini-badges b { font-size: 0.95rem; }
+
+.lp-level-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(184, 146, 255, 0.2);
+  color: var(--violet);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lp-level-chip.small { padding: 1px 7px; font-size: 0.7rem; }
+
+/* ---- Haberler ---- */
+.lp-home-news { margin-bottom: 22px; }
+.lp-news-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.lp-news-head strong { font-size: 1.05rem; }
+.lp-news-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.lp-news-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(184, 146, 255, 0.12), transparent 60%),
+    var(--panel);
+  animation: lp-pop 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 80ms);
+}
+.lp-news-card h3 { margin: 0; font-size: 1.05rem; }
+.lp-news-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+.lp-news-meta { display: flex; align-items: center; gap: 10px; }
+.lp-news-meta time { color: var(--muted); font-size: 0.8rem; }
+.lp-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(53, 210, 255, 0.16);
+  color: var(--cyan);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+@media (max-width: 640px) {
+  .lp-badges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lp-level { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .lp-mini-badges { display: none; }
+  .lp-board-list li { grid-template-columns: 30px 1fr auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-ring, .lp-ach-list li, .lp-board-list li, .lp-news-card { animation: none; }
+}

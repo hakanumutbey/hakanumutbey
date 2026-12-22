@@ -1,0 +1,110 @@
+/* Haberler sayfası. Üst menü /launcher/launcher.css'ten gelir. */
+.hb { min-height: 100vh; }
+
+.hb-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #2a1a52 0%, #0b0b16 70%);
+  text-align: center;
+}
+.hb-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hb-hero-inner { position: relative; max-width: 680px; padding: 110px 20px 50px; }
+.hb-hero h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff, #c9a8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hb-hero p { margin: 0 auto; max-width: 520px; color: #b9b3cf; line-height: 1.6; }
+.hb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgba(184, 146, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(184, 146, 255, 0.12);
+  color: #d9c7ff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.hb-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5f7a;
+  box-shadow: 0 0 10px #ff5f7a;
+  animation: hb-blink 1.4s infinite;
+}
+@keyframes hb-blink { 50% { opacity: 0.3; } }
+
+.hb-body { max-width: 860px; margin: 0 auto; padding: 30px 20px 80px; }
+
+.hb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.hb-filters button {
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cfc9e4;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.hb-filters button:hover { transform: translateY(-2px); }
+.hb-filters button[aria-selected="true"] { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+
+.hb-list { display: grid; gap: 14px; }
+.hb-card {
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.1), transparent 55%), #12121e;
+  animation: hb-in 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 70ms);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.hb-card:hover { transform: translateY(-3px); border-color: rgba(184, 146, 255, 0.45); }
+.hb-card.is-top { border-color: rgba(184, 146, 255, 0.5); box-shadow: 0 18px 50px rgba(139, 92, 246, 0.18); }
+.hb-card.is-top h2 { font-size: 1.6rem; }
+.hb-card h2 { margin: 0; font-size: 1.25rem; color: #fff; }
+.hb-card p { margin: 0; color: #b9b3cf; line-height: 1.6; }
+.hb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hb-meta time { color: #8e88a8; font-size: 0.85rem; }
+.hb-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(53, 210, 255, 0.15);
+  color: #6fe0ff;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+.hb-new {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ff5f7a;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+.hb-go { justify-self: start; color: #c9a8ff; font-weight: 800; text-decoration: none; }
+.hb-go:hover { text-decoration: underline; }
+.hb-empty { color: #8e88a8; text-align: center; padding: 40px 0; }
+
+@keyframes hb-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb-card, .hb-pill i { animation: none; }
+}
