@@ -5,6 +5,7 @@ import "./polish.js";
 import "./download-screen.js";
 import { renderLauncherPromo, launcherDownloadButton } from "./launcher-promo.js";
 import { renderLauncherAchievements, renderLauncherLevelCard, renderFriendLeaderboard, levelChip, fillHomeNews } from "./launcher-profile.js";
+import { renderPlayerLogSection, savePlayerLogs } from "./admin-oyuncular.js";
 import {
   BUILD_VERSION,
   communityEvents,
@@ -655,7 +656,7 @@ for (const game of games) {
   game.downloads.mac = { href: `/indir/${game.slug}-mac.zip?v=${v}`, size: sizes[0] };
   game.downloads.linux = { href: `/indir/${game.slug}-linux.zip?v=${v}`, size: sizes[1] };
   game.mobileNote = game.mobileNote.replace("Tarayıcıda değil, Windows'ta çalışır.", "Tarayıcıda değil; Windows, Mac ve Linux bilgisayarlarda çalışır.");
-  game.updates = ["Mac ve Linux sürümü çıktı! Oyun artık Windows'un yanında Mac (Intel ve Apple Silicon) ve Linux bilgisayarlarda da oynanıyor. Siteye hangi bilgisayardan girersen İndir ona uygun sürümü verir; oyun penceresinde üçü de var." + (game.slug === "in-a-space" ? "" : " Otomatik güncellemeler üçünde de çalışır."), ...game.updates];
+  game.updates = ["Mac ve Linux sürümü çıktı! Oyun artık Windows'un yanında Mac (Intel ve Apple Silicon) ve Linux bilgisayarlarda da oynanıyor. Mac ve Linux'ta siteden, Windows'ta Hakorocks Launcher'dan kurulur." + (game.slug === "in-a-space" ? "" : " Otomatik güncellemeler üçünde de çalışır."), ...game.updates];
 }
 
 // Siteye girilen bilgisayarın türü: İndir düğmesi buna uygun dosyayı verir.
@@ -670,6 +671,18 @@ function pcPlatform() {
 function gameDownloadFor(game, platform = pcPlatform()) {
   const choice = game.downloads?.[platform] ? platform : "windows";
   return { platform: choice, ...(game.downloads?.[choice] || { href: game.download, size: game.downloadSize }) };
+}
+
+// Siteden oyun indirilmez, Launcher gerekir (Hakan, 2026-12-23). Launcher sadece Windows'ta olduğu için
+// Mac ve Linux sürümü olan oyunlar o bilgisayarlarda siteden iner. `download` alanları silinmez:
+// Launcher kataloğu (scripts/build-launcher-catalog.mjs) oyunların sürümünü oradan okur.
+function needsLauncher(game) {
+  return Boolean(game.download) && gameDownloadFor(game).platform === "windows";
+}
+for (const game of games) {
+  if (!game.download) continue;
+  game.longDescription = game.longDescription.replace(/ Godot ile yapılmış bilgisayar (?:sürümü|oyunu):[^.]*\./, " Godot ile yapılmış bilgisayar oyunu.");
+  game.mobileNote = `Bilgisayar oyunu: Windows'ta Hakorocks Launcher'dan kurulur ve oynanır.${game.downloads?.mac ? " Mac ve Linux'ta siteden indirilir." : ""}`;
 }
 
 // Yayından kaldırılan oyunlar: kartta "Çok yakında" yazar, oynanamaz/indirilemez (Hakan, 2026-12-06).
@@ -1291,7 +1304,7 @@ document.querySelector("#app").innerHTML = `
           <h1 id="hero-title">Hakorocks Studio</h1>
           <p class="hero-copy">
             Ben Hakan Umut Akadal. Oyunlar burada, hemen altında.
-            Bir karta bas: tarayıcıda oyna ya da bilgisayarına indir.
+            Bir karta bas: tarayıcıda oyna ya da Hakorocks Launcher'dan kur.
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-random-game>Rastgele oyun</button>
@@ -1299,8 +1312,8 @@ document.querySelector("#app").innerHTML = `
             ${isPhoneOrTablet() ? "" : launcherDownloadButton("Launcher indir")}
           </div>
           ${isPhoneOrTablet() ? "" : `<div class="download-strip" aria-label="Bilgisayar oyunları">
-            <span class="download-strip-label">💻 Bilgisayara indir</span>
-            ${games.filter((game) => game.download).map((game) => renderPlayAction(game, "download-chip", "", `aria-label="${game.title} indir"`).replace("İndir", game.title)).join("")}
+            <span class="download-strip-label">💻 ${pcPlatform() === "windows" ? "Launcher'da oyna" : "Bilgisayara indir"}</span>
+            ${games.filter((game) => game.download).map((game) => renderPlayAction(game, "download-chip", "", `aria-label="${game.title}${needsLauncher(game) ? ": Launcher'da oyna" : " indir"}"`).replace("İndir", game.title)).join("")}
           </div>`}
         </div>
         <aside class="hero-panel" aria-label="Stüdyo özeti">
@@ -1352,7 +1365,7 @@ document.querySelector("#app").innerHTML = `
             Bu site benim portfolyom, oyun vitrinim ve yeni projelerimi büyüteceğim yer.
           </p>
           <p>
-            Tarayıcıda anında açılan oyunlar ve Godot ile yaptığım indirilebilir bilgisayar oyunları burada.
+            Tarayıcıda anında açılan oyunlar ve Godot ile yaptığım bilgisayar oyunları burada.
             Her oyun güncellendikçe sitede yeni sürümü yayına çıkıyor.
           </p>
         </article>
@@ -1792,7 +1805,8 @@ function isPhoneOrTablet() {
   return Boolean(window.matchMedia?.("(pointer: coarse)").matches && !window.matchMedia?.("(any-pointer: fine)").matches);
 }
 
-// İndirilen (Godot) oyunlarda "Oyna" yerine "İndir" çıkar; zip tek dosyada her şeyi taşır.
+// Bilgisayar (Godot) oyunlarında Windows'ta "Launcher'da oyna" çıkar ve /launcher/ sayfasına gider;
+// Mac ve Linux'ta "İndir" çıkar (needsLauncher).
 // Telefon ve tablette indirme yerine "Mobilde oynanmaz" yazar.
 function renderPlayAction(game, className, label, extraAttrs = "") {
   if (game.comingSoon) {
@@ -1800,6 +1814,9 @@ function renderPlayAction(game, className, label, extraAttrs = "") {
   }
   if (game.download && isPhoneOrTablet()) {
     return `<span class="${className} no-mobile-link" aria-disabled="true">📵 Mobilde oynanmaz</span>`;
+  }
+  if (needsLauncher(game)) {
+    return `<a class="${className} launcher-link" href="/launcher/" ${extraAttrs}>${label === "" ? "İndir" : "🚀 Launcher'da oyna"}</a>`;
   }
   if (game.download) {
     const file = gameDownloadFor(game);
@@ -1811,15 +1828,17 @@ function renderPlayAction(game, className, label, extraAttrs = "") {
 
 // Oyun penceresindeki indirme notu: bu bilgisayara göre nasıl açılır + üç platformun bağlantısı.
 function renderDownloadNote(game) {
+  if (needsLauncher(game)) {
+    return `<p class="download-note">🚀 Bu oyun <b>Hakorocks Launcher</b> ile oynanır: <a href="/launcher/">Launcher'ı indir</a>, hesabınla gir, Store Pro'da <b>${game.title}</b> oyununu bul ve İndir'e bas. Güncellemeleri de Launcher yapar.</p>`;
+  }
   const file = gameDownloadFor(game);
   const howTo = {
-    windows: `${game.mobileNote} Windows "bilinmeyen yayıncı" uyarısı verirse <b>Ek bilgi → Yine de çalıştır</b>'a bas.`,
     mac: `Mac sürümü: zip'i aç, <b>${game.title}</b> uygulamasına çift tıkla (Intel ve Apple Silicon, macOS 11+). İlk açılışta macOS doğrulayamadığını söylerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>'a bas; bir kez yeter.`,
     linux: `Linux sürümü: zip'i aç, <b>.x86_64</b> dosyasına çift tıkla. Açılmazsa sağ tık → <b>Program olarak çalıştır</b> ya da terminalde <code>chmod +x</code> yap. 64 bit Linux ve OpenGL 3.3 gerekir.`,
   }[file.platform];
   const others = game.downloads?.mac
-    ? `<span class="download-platforms">Başka bilgisayar: ${Object.entries(game.downloads).map(([platform, item]) =>
-      `<a href="${item.href}" download data-play-game="${game.slug}" data-download-title="${game.title}" data-download-platform="${platform}"${platform === file.platform ? ' aria-current="true"' : ""}>${PC_PLATFORM_NAMES[platform]}${item.size ? ` <small>${item.size}</small>` : ""}</a>`).join(" · ")}</span>`
+    ? `<span class="download-platforms">Başka bilgisayar: ${Object.entries(game.downloads).filter(([platform]) => platform !== "windows").map(([platform, item]) =>
+      `<a href="${item.href}" download data-play-game="${game.slug}" data-download-title="${game.title}" data-download-platform="${platform}"${platform === file.platform ? ' aria-current="true"' : ""}>${PC_PLATFORM_NAMES[platform]}${item.size ? ` <small>${item.size}</small>` : ""}</a>`).join(" · ")} · <a href="/launcher/">Windows (Launcher)</a></span>`
     : "";
   return `<p class="download-note">💻 ${howTo} ${others}</p>`;
 }
@@ -1831,14 +1850,15 @@ function getDailyGame() {
 
 function renderDailyGame() {
   const game = getDailyGame();
+  const viaLauncher = needsLauncher(game);
   return `
-    <a class="daily-game-card" href="${game.download ? (isPhoneOrTablet() ? "#oyunlar" : gameDownloadFor(game).href) : game.path}" ${game.download && !isPhoneOrTablet() ? `download data-download-title="${game.title}" data-download-platform="${gameDownloadFor(game).platform}"` : ""} data-play-game="${game.slug}">
+    <a class="daily-game-card" href="${game.download ? (isPhoneOrTablet() ? "#oyunlar" : viaLauncher ? "/launcher/" : gameDownloadFor(game).href) : game.path}" ${game.download && !isPhoneOrTablet() && !viaLauncher ? `download data-download-title="${game.title}" data-download-platform="${gameDownloadFor(game).platform}"` : ""} ${viaLauncher ? "" : `data-play-game="${game.slug}"`}>
       <span class="daily-game-label">🎮 Günün Oyunu</span>
       <span class="daily-game-body">
         <strong>${game.title}</strong>
         <span>${game.description}</span>
       </span>
-      <span class="daily-game-cta">${game.download ? (isPhoneOrTablet() ? "📵 Mobilde oynanmaz" : "İndir ↓") : "Oyna →"}</span>
+      <span class="daily-game-cta">${game.download ? (isPhoneOrTablet() ? "📵 Mobilde oynanmaz" : viaLauncher ? "Launcher'da oyna →" : "İndir ↓") : "Oyna →"}</span>
     </a>
   `;
 }
@@ -3783,7 +3803,7 @@ function renderModal(game) {
     </div>
     ${game.download
       ? isPhoneOrTablet()
-        ? `<p class="download-note is-mobile">📵 <b>Mobilde oynanmaz.</b> ${game.title} artık bilgisayar oyunu: ${game.downloads?.mac ? "Windows, Mac ya da Linux" : "Windows"} bir bilgisayardan siteye girip İndir'e bas.</p>`
+        ? `<p class="download-note is-mobile">📵 <b>Mobilde oynanmaz.</b> ${game.title} artık bilgisayar oyunu: ${game.downloads?.mac ? "Windows, Mac ya da Linux" : "Windows"} bir bilgisayardan siteye gir${game.downloads?.mac ? "; Windows'ta Hakorocks Launcher gerekir" : " ve Hakorocks Launcher'ı kur"}.</p>`
         : renderDownloadNote(game)
       : ""}
     <section class="modal-section full modal-progress">
@@ -7282,6 +7302,7 @@ function renderAdminPanelContent() {
     </section>
 
     ${state.role === "tam" ? `
+    ${renderPlayerLogSection()}
     <section class="admin-section">
       <h3>İşlem Kayıtları</h3>
       <ul class="admin-list">${renderActionRows(state.actions)}</ul>
@@ -7494,6 +7515,10 @@ function bindAdminRoom() {
     const reportDismiss = target.closest?.("[data-report-dismiss]");
     if (reportDismiss) {
       decideReportDismiss(reportDismiss.dataset.reportDismiss);
+      return;
+    }
+    if (target.closest?.("[data-player-log]")) {
+      void savePlayerLogs(adminToken);
       return;
     }
     const undoButton = target.closest?.("[data-admin-undo]");

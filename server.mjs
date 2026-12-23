@@ -227,6 +227,110 @@ const launcherRate = new Map(); // anahtar -> [zaman damgaları]
 let launcherInvites = []; // bellekte: { id, from, to, game, code, status, at }
 let launcherMessages = normalizeLauncherMessages(await readJson("launcher-messages.json", []));
 
+// Oyun kaydı: Launcher'da kim, hangi oyuna ne zaman girdi/çıktı, hangi başarımı açtı.
+// Sadece tam yönetici görür (/api/admin/oyuncular), 90 gün sonra silinir, hesap silinince o da silinir.
+// Kayıt ancak oyuncuya bunu söyleyen Launcher'larda (v5+, istekte kayit: 1) tutulur.
+// ŞİFRE, şifre özeti, IP ve gerçek ad bu kayda ve dışa aktarıma KONMAZ.
+const LAUNCHER_LOG_MS = 90 * 86_400_000;
+const LAUNCHER_LOG_MAX = 30_000;
+let launcherLog = normalizeLauncherLog(await readJson("launcher-kayit.json", []));
+let launcherLogDirty = false;
+const launcherPlaying = new Map(); // accountId -> { game, since, last }
+for (const e of launcherLog) {
+  // Sunucu yeniden başladı: çıkışı yazılmamış oyunlar açık sayılır, oyuncu dönmezse süpürme kapatır.
+  if (e.t === "giris") launcherPlaying.set(e.a, { game: e.g, since: e.at, last: Date.now() });
+  else if (e.t === "cikis") launcherPlaying.delete(e.a);
+}
+
+function normalizeLauncherLog(value) {
+  if (!Array.isArray(value)) return [];
+  const min = Date.now() - LAUNCHER_LOG_MS;
+  return value
+    .filter((e) => e && typeof e === "object" && ["giris", "cikis", "basarim"].includes(e.t)
+      && typeof e.a === "string" && /^[a-z0-9-]{2,40}$/.test(e.g) && Number(e.at) > min)
+    .slice(-LAUNCHER_LOG_MAX);
+}
+
+function launcherLogAdd(entry) {
+  launcherLog.push(entry);
+  launcherLogDirty = true;
+}
+
+function launcherEndGame(accountId, at) {
+  const p = launcherPlaying.get(accountId);
+  if (!p) return;
+  launcherPlaying.delete(accountId);
+  launcherLogAdd({ a: accountId, t: "cikis", g: p.game, at, s: Math.max(0, Math.round((at - p.since) / 1000)) });
+}
+
+function launcherTrackGame(accountId, game) {
+  const now = Date.now();
+  const p = launcherPlaying.get(accountId);
+  if (p && p.game === game) {
+    p.last = now;
+    return;
+  }
+  if (p) launcherEndGame(accountId, now);
+  if (!game || launcherLimited("kayit:" + accountId, 60, 3_600_000)) return;
+  launcherPlaying.set(accountId, { game, since: now, last: now });
+  launcherLogAdd({ a: accountId, t: "giris", g: game, at: now });
+}
+
+function launcherLogAchievements(accountId, items) {
+  const now = Date.now();
+  for (const x of (Array.isArray(items) ? items : []).slice(0, 50)) {
+    const game = String(x?.game || "");
+    const i = Number(x?.i);
+    if (!/^[a-z0-9-]{2,40}$/.test(game) || !Number.isInteger(i) || i < 0 || i > 4) continue;
+    if (launcherLog.some((e) => e.t === "basarim" && e.a === accountId && e.g === game && e.i === i)) continue;
+    // Launcher internetsizken açılan başarımı sonradan da yollar: saati en çok 7 gün geriye gidebilir.
+    const at = Number(x.at) * 1000;
+    launcherLogAdd({ a: accountId, t: "basarim", g: game, i, at: at > now - 7 * 86_400_000 && at < now ? at : now });
+  }
+}
+
+// 15 saniyede bir: sessiz kalan oyuncunun oyununu kapat, eski kayıtları at, dosyaya yaz.
+async function launcherLogSweep() {
+  const now = Date.now();
+  for (const [id, p] of launcherPlaying) if (now - p.last > LAUNCHER_ONLINE_MS) launcherEndGame(id, p.last);
+  const ids = new Set(accounts.map((a) => a.id));
+  const before = launcherLog.length;
+  launcherLog = launcherLog.filter((e) => ids.has(e.a) && e.at > now - LAUNCHER_LOG_MS).slice(-LAUNCHER_LOG_MAX);
+  if (launcherLog.length !== before) launcherLogDirty = true;
+  if (!launcherLogDirty) return;
+  launcherLogDirty = false;
+  await writeJson("launcher-kayit.json", launcherLog);
+}
+
+async function launcherLogExport() {
+  let catalog = [];
+  try {
+    catalog = JSON.parse(await readFile(join(distRoot, "indir", "launcher", "katalog.json"), "utf8")).games || [];
+  } catch {}
+  const bySlug = new Map(catalog.map((g) => [g.slug, g]));
+  const events = new Map();
+  for (const e of launcherLog) {
+    if (!events.has(e.a)) events.set(e.a, []);
+    const g = bySlug.get(e.g);
+    events.get(e.a).push({
+      tur: e.t,
+      oyun: g?.title || e.g,
+      zaman: e.at,
+      ...(e.t === "cikis" ? { saniye: e.s } : {}),
+      ...(e.t === "basarim" ? { basarim: g?.ach?.[e.i] ? g.ach[e.i].join(" ") : `Başarım ${e.i + 1}` } : {}),
+    });
+  }
+  return accounts
+    .filter((a) => a.passwordHash && !a.id.startsWith("acct-bot"))
+    .map((a) => ({
+      oyuncu: a.nickname,
+      kayitTarihi: a.createdAt,
+      ...launcherProfile(a),
+      oynuyor: bySlug.get(launcherPlaying.get(a.id)?.game)?.title || "",
+      olaylar: (events.get(a.id) || []).sort((x, y) => x.zaman - y.zaman),
+    }));
+}
+
 function normalizeLauncherMessages(value) {
   if (!Array.isArray(value)) return [];
   return value
@@ -421,13 +525,21 @@ async function handleLauncherApi(request, response, url) {
     // Oynadığı oyun: herhangi bir Hakorocks oyunu olabilir (arkadaşlar "... oynuyor" görür).
     const game = typeof body.game === "string" && /^[a-z0-9-]{2,40}$/.test(body.game) ? body.game : "";
     launcherPresence.set(me.id, { at: Date.now(), game });
+    if (body.kayit === 1) launcherTrackGame(me.id, game);
     if (launcherSetProfile(me, body)) await writeJson("accounts.json", accounts);
     sendJson(response, launcherState(me, Boolean(body.quick)));
     return;
   }
 
+  if (route === "achieved") {
+    launcherLogAchievements(me.id, body.items);
+    sendJson(response, { ok: true });
+    return;
+  }
+
   if (route === "logout") {
     launcherPresence.delete(me.id);
+    launcherEndGame(me.id, Date.now());
     sendJson(response, { ok: true });
     return;
   }
@@ -2052,6 +2164,10 @@ setInterval(() => {
   tickYarisRankedQueue();
 }, 100);
 
+setInterval(() => {
+  launcherLogSweep().catch((error) => console.warn("[launcher-kayit] " + error.message));
+}, 15_000);
+
 // Isin Savasi: olu baglantilari temizle (oda takilmasin diye)
 setInterval(() => {
   for (const socket of isinSavasiSocketServer.clients) {
@@ -3333,6 +3449,12 @@ async function handleApi(request, response) {
     sendJson(response, list);
     return;
   }
+  // Oyuncu kayıtları: yönetici paneli bunları bilgisayardaki klasöre yazar. Sadece tam yönetici.
+  if (request.method === "GET" && url.pathname === "/api/admin/oyuncular") {
+    if (!requireSuperAdmin(request, response, url, null)) return;
+    sendJson(response, await launcherLogExport());
+    return;
+  }
   if (request.method === "POST" && url.pathname === "/api/admin/maintenance") {
     const body = await readBody(request, 64_000);
     const actor = requireAdmin(request, response, url, body);
@@ -4078,6 +4200,7 @@ function normalizeAccounts(value) {
       updatedAt: safeText(item.updatedAt, 40) || new Date().toISOString(),
       friends: Array.isArray(item.friends) ? item.friends.map((friendId) => safeText(friendId, 80)).filter(Boolean) : [],
       yarisSehri: item.yarisSehri && typeof item.yarisSehri === "object" ? item.yarisSehri : null,
+      ...(item.launcher && typeof item.launcher === "object" ? { launcher: { level: Number(item.launcher.level) || 1, badges: Array.isArray(item.launcher.badges) ? item.launcher.badges.map((b) => safeText(b, 24)).filter(Boolean).slice(0, 24) : [] } } : {}),
     }))
     .filter((item) => item.id && (item.sessionId || item.passwordHash || item.nickname || item.authToken));
 }

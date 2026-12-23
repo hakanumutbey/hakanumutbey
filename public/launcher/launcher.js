@@ -167,20 +167,20 @@
         .slice(0, 6)
         .map((g, i) => {
           const [hi, lo] = col(g);
-          let suffix = "", label = "İndir";
+          // Windows'ta oyunlar sadece Launcher'dan kurulur; Launcher'ı olmayan Mac ve Linux'ta zip iner.
+          let button = `<a class="g-btn" href="/indir/hakorocks-launcher-kurulum.exe" download="Hakorocks Launcher Kurulum.exe">Launcher'ı yükle</a>`;
           if (mac || linux) {
-            if (DESKTOP_ALL.has(g.slug)) {
-              suffix = mac ? "-mac" : "-linux";
-              label = `${mac ? "Mac" : "Linux"} için indir`;
-            } else label = "Windows için";
+            const os = mac ? "mac" : "linux";
+            button = DESKTOP_ALL.has(g.slug)
+              ? `<a class="g-btn" href="/indir/${encodeURIComponent(g.slug)}-${os}.zip?v=${encodeURIComponent(g.version || "")}" download>${mac ? "Mac" : "Linux"} için indir</a>`
+              : `<span class="g-btn" aria-disabled="true">Sadece Windows</span>`;
           }
-          const href = `/indir/${encodeURIComponent(g.slug)}${suffix}.zip?v=${encodeURIComponent(g.version || "")}`;
           return `<article class="game" style="--hi:${hi};--lo:${lo};--d:${i * 0.08}s">
             <div class="g-cover"><span class="g-badge">PRO</span><span class="g-letter" aria-hidden="true">${esc(g.title.charAt(0))}</span><h3>${esc(g.title)}</h3></div>
             <div class="g-body">
               <p class="g-type">${esc(g.type)}${g.size ? ` · ${esc(g.size)}` : ""}${g.version ? ` · sürüm ${esc(g.version)}` : ""}</p>
               <p class="g-desc">${esc(g.description)}</p>
-              <a class="g-btn" href="${href}" download>${label}</a>
+              ${button}
             </div>
           </article>`;
         })
