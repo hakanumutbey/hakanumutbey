@@ -228,7 +228,7 @@ let launcherInvites = []; // bellekte: { id, from, to, game, code, status, at }
 let launcherMessages = normalizeLauncherMessages(await readJson("launcher-messages.json", []));
 
 // Oyun kaydı: Launcher'da kim, hangi oyuna ne zaman girdi/çıktı, hangi başarımı açtı.
-// Sadece tam yönetici görür (/api/admin/oyuncular), 90 gün sonra silinir, hesap silinince o da silinir.
+// Sadece yönetici şifresiyle görülür (/api/oyuncular/export), 90 gün sonra silinir, hesap silinince o da silinir.
 // Kayıt ancak oyuncuya bunu söyleyen Launcher'larda (v5+, istekte kayit: 1) tutulur.
 // ŞİFRE, şifre özeti, IP ve gerçek ad bu kayda ve dışa aktarıma KONMAZ.
 const LAUNCHER_LOG_MS = 90 * 86_400_000;
@@ -2880,8 +2880,10 @@ async function handleApi(request, response) {
     sendJson(response, { ok: true, ...accountSnapshot(sessionId) });
     return;
   }
+  // Bütün hesapları silmek sadece tam yöneticinin işidir; bu kontrolü kaldırmayın.
   if (request.method === "POST" && url.pathname === "/api/auth/delete-all") {
     const body = await readBody(request, 64_000);
+    if (!requireSuperAdmin(request, response, url, body)) return;
     const confirm = safeText(body.confirm, 40).toLocaleLowerCase("tr-TR");
     if (confirm !== "hepsini sil" && confirm !== "delete-all") {
       response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
@@ -3126,6 +3128,24 @@ async function handleApi(request, response) {
       return;
     }
     sendJson(response, { ok: true, reports: adminState.reports });
+    return;
+  }
+  // Oyuncu kayıtları da aynı yolla iner: scripts/oyunculari-indir.ps1, yönetici şifresiyle.
+  if (request.method === "POST" && url.pathname === "/api/oyuncular/export") {
+    if (Date.now() < reportExportLockedUntil) {
+      response.writeHead(429, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: "locked", message: "Biraz bekle ve tekrar dene." }));
+      return;
+    }
+    const body = await readBody(request, 8_000);
+    if (passwordHash(normalizePassword(body.password)) !== adminPasswordHash) {
+      reportExportLockedUntil = Date.now() + 10_000;
+      await logSecurityEvent(request, "oyuncular-export", "wrong-password");
+      response.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ error: "wrong-password", message: "Şifre hatalı." }));
+      return;
+    }
+    sendJson(response, { ok: true, oyuncular: await launcherLogExport() });
     return;
   }
   if (request.method === "POST" && url.pathname === "/api/appeal") {
@@ -3447,12 +3467,6 @@ async function handleApi(request, response) {
         createdAt: account.createdAt,
       }));
     sendJson(response, list);
-    return;
-  }
-  // Oyuncu kayıtları: yönetici paneli bunları bilgisayardaki klasöre yazar. Sadece tam yönetici.
-  if (request.method === "GET" && url.pathname === "/api/admin/oyuncular") {
-    if (!requireSuperAdmin(request, response, url, null)) return;
-    sendJson(response, await launcherLogExport());
     return;
   }
   if (request.method === "POST" && url.pathname === "/api/admin/maintenance") {

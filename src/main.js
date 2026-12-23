@@ -5,7 +5,6 @@ import "./polish.js";
 import "./download-screen.js";
 import { renderLauncherPromo, launcherDownloadButton } from "./launcher-promo.js";
 import { renderLauncherAchievements, renderLauncherLevelCard, renderFriendLeaderboard, levelChip, fillHomeNews } from "./launcher-profile.js";
-import { renderPlayerLogSection, savePlayerLogs } from "./admin-oyuncular.js";
 import {
   BUILD_VERSION,
   communityEvents,
@@ -1510,7 +1509,6 @@ document.querySelector("#app").innerHTML = `
             <button class="button secondary" type="button" data-account-new>Yeni hesap</button>
             <button class="button secondary" type="button" data-account-switch>Hesap değiştir</button>
             <button class="button secondary" type="button" data-account-delete>Hesabı sil</button>
-            <button class="button secondary danger" type="button" data-account-delete-all>Bütün hesapları sil</button>
           </div>
           <form class="account-form" data-account-form>
             <label>
@@ -4309,7 +4307,6 @@ function renderAuthGate() {
           <button class="button primary" type="button" data-auth-view-set="register">Yeni hesap</button>
           <button class="button secondary" type="button" data-auth-view-set="login">Hesap değiştir / Oturum aç</button>
           <button class="button secondary" type="button" data-auth-delete-current ${account ? "" : "disabled"}>Hesabı sil</button>
-          <button class="button secondary danger" type="button" data-auth-delete-all>Bütün hesapları sil</button>
           ${account ? `<button class="button primary auth-gate-cta" type="button" data-auth-enter>Siteye gir</button>` : ""}
         </div>
         ${status}
@@ -4420,7 +4417,6 @@ function authErrorMessage(error, fallback, serverMessage = "") {
     "wrong-credentials": "Ad/takma ad veya şifre yanlış.",
     "wrong-password": "Şifre yanlış.",
     "account-missing": "Aktif hesap yok.",
-    "confirm-required": "Onay için 'hepsini sil' yaz.",
     "invalid-resume": "Kayıtlı oturum bulunamadı. Tekrar giriş yap.",
   };
   return map[error] || fallback;
@@ -4551,33 +4547,6 @@ async function deleteCurrentAccountFromGate() {
   }
 }
 
-async function deleteAllAccountsFromGate() {
-  if (authBusy) return;
-  const confirmText = window.prompt("Bütün hesapları silmek için 'hepsini sil' yaz:");
-  if (confirmText === null) return;
-  authBusy = true;
-  authGateStatus = "Tüm hesaplar siliniyor...";
-  refreshAuthGate();
-  try {
-    const response = await fetch("/api/auth/delete-all", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ confirm: confirmText }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "delete-all-failed");
-    latestSocial = data;
-    authBusy = false;
-    clearAuthSession();
-    setAuthGateView("home", "Bütün hesaplar silindi.");
-    renderSocialDashboard();
-  } catch (error) {
-    authBusy = false;
-    authGateStatus = authErrorMessage(error?.message, "Hesaplar silinemedi.", error?.serverMessage);
-    refreshAuthGate();
-  }
-}
-
 async function logoutAccountSession() {
   try {
     await fetch("/api/auth/logout", {
@@ -4612,9 +4581,6 @@ function bindAuthGate() {
     if (target.closest?.("[data-auth-delete-current]")) {
       deleteCurrentAccountFromGate();
       return;
-    }
-    if (target.closest?.("[data-auth-delete-all]")) {
-      deleteAllAccountsFromGate();
     }
   });
 }
@@ -5510,10 +5476,6 @@ async function handleSiteAccountToolbar(event) {
     openAuthGate("manage");
     deleteCurrentAccountFromGate();
     return;
-  }
-  if (target.closest?.("[data-account-delete-all]")) {
-    openAuthGate("manage");
-    deleteAllAccountsFromGate();
   }
 }
 
@@ -7302,7 +7264,6 @@ function renderAdminPanelContent() {
     </section>
 
     ${state.role === "tam" ? `
-    ${renderPlayerLogSection()}
     <section class="admin-section">
       <h3>İşlem Kayıtları</h3>
       <ul class="admin-list">${renderActionRows(state.actions)}</ul>
@@ -7515,10 +7476,6 @@ function bindAdminRoom() {
     const reportDismiss = target.closest?.("[data-report-dismiss]");
     if (reportDismiss) {
       decideReportDismiss(reportDismiss.dataset.reportDismiss);
-      return;
-    }
-    if (target.closest?.("[data-player-log]")) {
-      void savePlayerLogs(adminToken);
       return;
     }
     const undoButton = target.closest?.("[data-admin-undo]");
