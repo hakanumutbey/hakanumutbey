@@ -3,6 +3,7 @@ import "./styles.css";
 import "./polish.css";
 import "./polish.js";
 import "./download-screen.js";
+import "./yilbasi.js";
 import { renderLauncherPromo, launcherDownloadButton } from "./launcher-promo.js";
 import { renderLauncherAchievements, renderLauncherLevelCard, renderFriendLeaderboard, levelChip, fillHomeNews } from "./launcher-profile.js";
 import {
