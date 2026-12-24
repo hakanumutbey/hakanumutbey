@@ -2,6 +2,7 @@
 // 20 Aralık - 7 Ocak arası kendiliğinden açılır, sonra kendiliğinden kapanır.
 // Başka günlerde denemek için adrese ?kar=1 ekle. Süsler yilbasi.css'te.
 import "./yilbasi.css";
+import { startGiftHunt } from "./yilbasi-hediye.js";
 
 const KEY = "hakorocks-kar";
 const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -93,6 +94,18 @@ function initNewYear() {
   const forced = new URLSearchParams(location.search).get("kar") === "1";
   if (!forced && !isNewYearSeason()) return;
   document.documentElement.classList.add("yilbasi");
+
+  // Kartları main.js çizer; hediyeler sayfa hazır olunca saklanır. Ocak, bir önceki aralıkla aynı avdır.
+  const today = new Date();
+  const hunt = () => {
+    try {
+      startGiftHunt(today.getFullYear() + (today.getMonth() === 11 ? 1 : 0));
+    } catch (error) {
+      console.warn("Hediye avı açılamadı", error);
+    }
+  };
+  if (document.readyState === "complete") setTimeout(hunt, 0);
+  else window.addEventListener("load", () => setTimeout(hunt, 0), { once: true });
 
   // Hareketi azalt ayarı açıksa kar yağmaz, süsler durur.
   if (calm?.matches) return;

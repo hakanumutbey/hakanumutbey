@@ -1027,3 +1027,20 @@ html.dl-lock {
     scale: 1;
   }
 }
+
+/* Telefonda Hesap kutusu ekrandan genişti ve bütün sayfayı sağa taşırıyordu. */
+.account-layout > .account-panel {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.account-panel .account-form,
+.account-panel .account-form label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.account-panel .account-form input {
+  min-width: 0;
+  max-width: 100%;
+}

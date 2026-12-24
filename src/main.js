@@ -954,6 +954,13 @@ const badgeDefinitions = [
     description: "Hako Vuruş arenasına girdin.",
     isUnlocked: (state) => state.playedGames.includes("hako-vurus"),
   },
+  {
+    // Rozet vitrini son 4 rozeti gösterir; sonda kalsın.
+    id: "yilbasi",
+    title: "🎁 Yılbaşı Hediye Avcısı",
+    description: "Yılbaşı etkinliğinde saklanan bütün hediyeleri buldun.",
+    isUnlocked: (state) => Boolean(state.yilbasiHediyeleri),
+  },
 ];
 
 const dailyBadgePool = [
@@ -4758,6 +4765,15 @@ function updateBadgeState(mutator) {
   renderStudioPulsePanel();
 }
 
+// Yılbaşı hediye avı (yilbasi-hediye.js) bitince rozeti ver.
+window.addEventListener("hakorocks:hediyeler-tamam", () => {
+  if (badgeState.yilbasiHediyeleri) return;
+  updateBadgeState((state) => {
+    state.yilbasiHediyeleri = true;
+  });
+  renderSocialDashboard();
+});
+
 function addUnique(list, value) {
   if (!list.includes(value)) list.push(value);
 }
@@ -5053,6 +5069,7 @@ function openGameModal(slug) {
   document.querySelector("[data-modal-content]").innerHTML = renderModal(game);
   bindDynamicForms();
   const modal = document.querySelector("[data-game-modal]");
+  modal.dataset.slug = slug;
   modal.hidden = false;
   document.body.classList.add("modal-open");
   fetch("/api/game-open", {

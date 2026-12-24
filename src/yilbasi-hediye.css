@@ -1,0 +1,226 @@
+/* Yılbaşı hediye avı (yilbasi-hediye.js) */
+.hediye {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.hediye svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hediye:focus-visible,
+.hediye-sayac:focus-visible,
+.hediye-kapat:focus-visible {
+  outline: 3px solid #ffd34d;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.hediye.is-open {
+  opacity: 0;
+  transform: translateY(-22px) scale(1.5);
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+
+.hediye-yeri {
+  position: relative;
+}
+
+.hediye-yeri > .hediye {
+  position: absolute;
+  z-index: 2;
+}
+
+/* Büyük kardan adamın yanında, kara yarı gömülü */
+.site-footer > .hediye {
+  right: calc(clamp(24px, 12vw, 160px) + 84px);
+  bottom: calc(100% + 8px);
+}
+
+.trailer-section > .hediye {
+  left: 10px;
+  bottom: 14px;
+}
+
+.news-section > .hediye {
+  right: 12px;
+  top: 22px;
+}
+
+.hediye-baslikta {
+  float: right;
+  margin: -10px 0;
+}
+
+.hediye-sayac {
+  position: fixed;
+  left: 16px;
+  bottom: 70px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 13px 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 22px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  background: #14532f;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.hediye-sayac svg {
+  width: 26px;
+  height: 26px;
+}
+
+.hediye-bildirim {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 70; /* oyun penceresinin (50) üstünde */
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 13px 20px;
+  border-radius: 14px;
+  color: #10261a;
+  font-weight: 800;
+  background: #ffffff;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  transition: opacity 220ms ease, transform 220ms ease, visibility 220ms;
+}
+
+.hediye-bildirim.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hediye-pencere {
+  width: min(420px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 22px 24px 24px;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  color: #f2f7fb;
+  line-height: 1.5;
+  text-align: center;
+  background: #10243a;
+}
+
+.hediye-pencere::backdrop {
+  background: rgba(2, 8, 16, 0.72);
+}
+
+.hediye-pencere h2 {
+  margin: 0 44px 6px;
+  font-size: 1.4rem;
+}
+
+.hediye-pencere p {
+  margin: 10px 0 0;
+}
+
+.hediye-kapat {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+.hediye-agac {
+  display: block;
+  width: min(230px, 70%);
+  margin: 0 auto;
+}
+
+.hediye-yildiz {
+  fill: #35506b;
+}
+
+.hediye-agac.is-full .hediye-yildiz {
+  fill: #ffd34d;
+  filter: drop-shadow(0 0 7px #ffd34d);
+}
+
+.hediye-pencere .hediye-durum {
+  font-size: 1.1rem;
+}
+
+.hediye-ipucu {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.hediye-ipucu li {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hediye-rozet {
+  padding: 12px;
+  border-radius: 12px;
+  color: #2b2000;
+  background: #ffd34d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hediye:not(.is-open) svg {
+    animation: hediye-kipir 5s ease-in-out infinite;
+  }
+
+  .hediye-agac.is-full .hediye-yildiz {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hediye-yildiz 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes hediye-kipir {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  88%,
+  96% {
+    transform: rotate(-9deg);
+  }
+  92% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes hediye-yildiz {
+  50% {
+    transform: scale(1.18);
+  }
+}
