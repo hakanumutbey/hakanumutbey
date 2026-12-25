@@ -148,7 +148,7 @@
     red: ["#f43f5e", "#33060f"], lime: ["#84cc16", "#162705"], venom: ["#4ade80", "#072611"],
   };
   // Mac ve Linux zip'i olan oyunlar (temp/mac_linux_export.py üretir).
-  const DESKTOP_ALL = new Set(["denizdeki-yasam", "in-a-space-2", "in-a-space", "uc-topragin-atesi", "ultimate-car-drive", "zaman-saati-2", "zaman-saati"]);
+  const DESKTOP_ALL = new Set(["in-a-space-2", "in-a-space", "uc-topragin-atesi", "ultimate-car-drive", "zaman-saati-2", "zaman-saati"]);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const col = (g) => COLORS[g.accent] || COLORS.cosmos;
 

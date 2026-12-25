@@ -42,26 +42,6 @@ const games = [
     brandNew: true,
   },
   {
-    // Hakan'ın denizaltı oyunu (2026-12-18): 15 bölüm planlı, bölüm bölüm yayınlanır.
-    slug: "denizdeki-yasam",
-    title: "Denizdeki Yaşam",
-    path: "/oyunlar/denizdeki-yasam/",
-    type: "3D Gerilim & Keşif",
-    status: "Bilgisayar oyunu",
-    download: "/indir/denizdeki-yasam.zip?v=10",
-    downloadSize: "37 MB",
-    description: "Deden otuz yıl önce denizaltısı Martı ile okyanusta kayboldu. Dün gece Martı limana geri geldi... ama içinde kimse yoktu. 15 bölümün hepsi yayında: Martı'yı sür, panelleri as, katlar yap ve dedeni bul. İki son var!",
-    longDescription: "Denizdeki Yaşam — birinci şahıs gerilim ve keşif oyunu. Deden Rıza otuz yıl önce Martı adlı küçük denizaltısıyla okyanusa açıldı ve bir daha dönmedi. Dün gece Martı, motoru kapalı olduğu halde kendi kendine limana geri geldi. Sisli bir gecede iskeleye in: Martı'nın her yeri yosun tutmuş, önce kazıyıp temizlemen lazım. Suyun altından gelen üç vuruş, koyda yüzeye çıkan dev bir sırt, zincirli ve üstünde AÇMA yazan bir kapak, kulübeye kadar gelen ıslak ayak izleri... Denizaltının arkasındaki PANEL DUVARI'na bulduğun panelleri as: Güç, Projektör, ileride plazma silahı, otopilot ve daha fazlası. Etraftaki eşyaları topla, ileride yeni katlar yapacaksın. Ve dedenin teybini dinle. 2. bölüm SIĞ RESİFLER'de Martı bir resifin dibinde durur: dedenin dalış takımını giy, dışarı yüz, havan bitmeden kabarcık bacalarından nefes al, yeşil işaretçiyi izleyip batık balıkçı teknesi YILDIZ'a ulaş. Köpekbalığından uzun yosunların arasına saklan, çökmüş kamaradan projektör panelini sök... ve çukurun içinden sana bakan dev sarı gözü gör. 3. bölümden sonra Martı'nın kumandasına sen geçiyorsun: mercan labirenti, fener adası ve Nuri Usta, köpekbalıklı yosun ormanı ve plazma silahı, yalancı ışıklı gemi mezarlığı, seni avlayan kara denizaltı KARA KANCA, buz tavanının altındaki laboratuvar, patlayan volkan bacaları, ışıklı çukurda yaralı bir yavru, ışıkla açılan kayıp şehir, çöken bir tünelden turboyla kaçış, dedenin cam kubbeli evi, AÇMA kapağının sırrı ve sonunda Derinlerin Bekçisi. Eşya toplayıp Martı'ya yeni katlar yap: atölye, laboratuvar, akvaryum. Sondaki seçim her şeyi değiştirir: iki farklı son var. 15 bölümün hepsi yayında. Godot ile yapılmış bilgisayar oyunu: indir, zip'i aç, exe'ye çift tıkla; güncellemeleri kendisi alır.",
-    accent: "cosmos",
-    controls: "WASD yürü/yüz, fare bak, Shift koş, Space zıpla (suda yukarı), C suda aşağı, E kullan (yosun kazırken basılı tut), F el feneri, Esc duraklat. Martı'yı sürerken: W/S gaz, A/D ve fare dön, Space/C yukarı-aşağı, F projektör, sol tık plazma, Shift turbo, E kalk. Xbox ve PlayStation kolu da olur: sol çubuk yürü, sağ çubuk bak, A yukarı, B aşağı, X kullan, Y el feneri. Dokunmatik ekranda: solda sürükle yürü, sağda sürükle bak, sağ altta yakınındaki şeye göre değişen en çok 3 düğme",
-    mobileStatus: "Mobilde oynanmaz",
-    mobileNote: "Bilgisayar oyunu: İndir'e bas, zip'i aç, Denizdeki Yasam.exe'ye çift tıkla. Tarayıcıda değil, Windows'ta çalışır.",
-    achievements: ["Martı'yı yosunlardan temizle", "Güç panelini panel duvarına as", "Dedenin teybini dinle", "Dalış takımını giy", "Batık YILDIZ'ı bul", "Köpekbalığından yosunlara saklan", "Çukurdaki gözü gör", "Projektör panelini as", "Mercan labirentinden çık", "Feneri yak", "Köpekbalıklarını plazmayla kov", "Kara Kanca'dan gizlen", "Laboratuvar katını yap", "Işık'ı iyileştir", "Kayıp Şehir'in kapısını aç", "Akvaryum katını yap", "Çöken tünelden kaç", "Dedenin evine gir", "AÇMA kapağını aç", "İyi sonu bul", "Kötü sonu da gör", "15 sayfanın hepsini bul", "Bütün eşyaları topla"],
-    updates: ["v10: Mercan Labirenti'nde sonar panelini aldıktan sonra yarıktaki kayaların içine sıkışıp hareket edemiyordun ve havan bitiyordu. Kayaların çarpışması düzeltildi (bütün bölümlerde). Yüzerken bir yere sıkışırsan oyun seni 2 saniye içinde serbest bir yere alıyor. Kayıttan devam edince sonar, plazma, kalkan ve turbo panellerinin asma yuvası artık çıkıyor.", "v9: 1. bölümde kancadaki anahtar alınamıyordu: anahtar görünüyordu ama önünde görünmez bir duvar vardı. Düzeltildi. Ayrıca duvara yakın duran eşyalar ve panel yuvaları artık daha kolay seçiliyor.", "v8: Ana menüde bazı düğmelere basılamıyordu (Yeni oyun, Devam et, Bölüm seç): ekranın ortasındaki görünmez bir yazı kutusu tıklamaları yutuyordu. Düzeltildi, artık hepsine basılıyor.", "v7: Dokunmatik kontroller! Dokunmatik ekranlı bilgisayarda ekrana dokununca açılır: solda parmağını sürükle yürü, sağda sürükle etrafına bak. Ekranı doldurmasın diye sağ altta en çok 3 düğme var ve yakınında ne varsa ona göre değişiyor: eşyanın yanındaysan Al, yosunun yanındaysan Kazı, Martı'yı sürerken Yukarı, Aşağı, Ateş ve Kalk. Tam bakmasan da en yakın şeyi kendisi seçer.", "v6: Artık güncellemeler kendiliğinden geliyor! Oyun açılırken yeni sürüm var mı bakıyor, sadece değişen kısmı indiriyor (yarım MB) ve kendini yeniden açıyor. Zip'i bir daha indirmene gerek yok. (v5'teki güncelleyici çalışmıyordu, v5'i indirdiysen bir kez daha indir.)", "v4: Ana menü büyük ekranlarda bozuk görünüyordu (başlık yoktu, düğmeler sol üst köşeye kaymıştı), düzeltildi.", "v3: OYUN TAMAMLANDI! 3-15. bölümler hepsi birden: Martı'yı artık sen sürüyorsun (gaz, dönüş, yukarı-aşağı, gövde hasarı). Sonar, plazma, kalkan ve turbo panelleri; 2. kat atölye, 3. kat laboratuvar, 4. kat akvaryum. Müren balıkları, fener balıkları, köpekbalıkları, denizanaları, avcı denizaltı KARA KANCA, buz, lav, kayıp şehir, çöken mağara, dedenin evi, Bekçi'nin yavrusu Işık ve Derinlerin Bekçisi. Bölüm seçme ekranı ve iki farklı son.","v2: 2. Bölüm SIĞ RESİFLER! Dalış takımı ve yüzme, oksijen tüpü ve kabarcık bacaları, mercanlar, balık sürüleri, yosun ormanı, devriye gezen köpekbalığı (ısırırsa hava kaçar!), batık balıkçı teknesi YILDIZ, dedenin 2. sayfası, projektör paneli, çukurdaki dev göz ve tepeden geçen gölge. Ana menüde bölüm seçimi. Eski bilgisayarlarda daha akıcı. Sıradaki: 3. Bölüm Mercan Labirenti", "İlk sürüm (v1): 1. Bölüm LİMAN! Sisli gece limanı, yosunlu Martı, kazıyıcı, suyun altından gelen vuruşlar, dev sırt, Martı'nın içi, zincirli kapak, kulübe ve mavi sandık, sönen ışıklar ve ıslak izler, panel duvarı, dedenin teybi ve otopilot. Sıradaki: 2. Bölüm Sığ Resifler"],
-    stockBase: 160,
-    brandNew: true,
-  },
-  {
     slug: "uc-robot",
     title: "Üç Robot: Reaktör Krizi",
     path: "/oyunlar/uc-robot/",
@@ -619,7 +599,7 @@ const games = [
 
 const FUSION_GAME_PATH = "/oyunlar/birlesim-arenasi/";
 // Godot paketleri (zip) siteye konana dek indirilen oyunlar tarayıcıda oynanmaya devam eder.
-const PC_DOWNLOADS_READY = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-saati-2", "zaman-saati","in-a-space", "in-a-space-2", "uc-topragin-atesi", "ultimate-car-drive"]);
+const PC_DOWNLOADS_READY = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saati","in-a-space", "in-a-space-2", "uc-topragin-atesi", "ultimate-car-drive"]);
 {
   for (const game of games) {
     if (!game.download || PC_DOWNLOADS_READY.has(game.slug)) continue;
@@ -638,7 +618,6 @@ const PC_DOWNLOADS_READY = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-sa
 // Dosyalar: /indir/<slug>-mac.zip (Intel + Apple Silicon) ve /indir/<slug>-linux.zip (64 bit).
 // ?v= Windows bağlantısındakiyle aynıdır; böylece sürüm çıkınca üçü birlikte yenilenir.
 const PC_PLATFORM_SIZES = {
-  "denizdeki-yasam": ["58 MB", "28 MB"],
   "zaman-saati": ["62 MB", "31 MB"],
   "zaman-saati-2": ["62 MB", "31 MB"],
   "ultimate-car-drive": ["64 MB", "33 MB"],
@@ -706,7 +685,7 @@ for (const game of games) {
   game.status = "Çok yakında";
 }
 
-const NEW_GAME_SLUGS = new Set(["denizdeki-yasam", "in-a-space-3", "zaman-saati-2", "zaman-saati","ultimate-car-drive", "uc-topragin-atesi", "in-a-space-2", "in-a-space","kayip-odalar", "vipend-3d", "karanlik-labirent", "ejderha-ucus", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city"]);
+const NEW_GAME_SLUGS = new Set(["in-a-space-3", "zaman-saati-2", "zaman-saati","ultimate-car-drive", "uc-topragin-atesi", "in-a-space-2", "in-a-space","kayip-odalar", "vipend-3d", "karanlik-labirent", "ejderha-ucus", "hentw", "hentw2", "hentw3", "hentw-premium", "siber-polis", "2d-car-simulator", "yaris-sehri", "hako-vurus", "uzay-yarisi", "isin-savasi", "beyaz-bardak", "make-city"]);
 /** Only games the Birleşim Arenası client actually implements. */
 const FUSION_GAME_SLUGS = new Set([
   "annenden-kac",

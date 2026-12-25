@@ -43,7 +43,6 @@ const soon = new Set(soonMatch ? [...soonMatch[1].matchAll(/"([^"]+)"/g)].map((m
 const PRO_WITHOUT_DOWNLOAD = new Set(["sonsuz-kitap", "in-a-space-3"]);
 // Launcher'da Pro oyunlar birbirinden ayrılsın diye kendi renkleri.
 const ACCENT = {
-  "denizdeki-yasam": "sea",
   "zaman-saati": "amber",
   "zaman-saati-2": "violet",
   "ultimate-car-drive": "sky",

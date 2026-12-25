@@ -1,7 +1,6 @@
 {
  "_aciklama": "Hakorocks Launcher başarımları. Her oyuna 5 tane: [emoji, ad]. Sıra = koşul: 1) oyunu ilk kez aç, 2) kısa oyna (Pro 20 dk, Mini 5 dk), 3) uzun oyna (Pro 1 saat, Mini 20 dk), 4) 3 farklı günde oyna, 5) çok oyna (Pro 5 saat, Mini 1 saat). build-launcher-catalog.mjs bunları katalog.json'a koyar.",
  "sonsuz-kitap": [["📖", "İlk Sayfa"], ["🤖", "Paslı Ama Cesur"], ["🕯️", "Kale Koridorları"], ["🌀", "Portal Gezgini"], ["📚", "Sonsuz Okur"]],
- "denizdeki-yasam": [["⚓", "Limandan Çıkış"], ["🌊", "İlk Dalış"], ["🐙", "Derin Sular"], ["🧭", "Dedenin İzinde"], ["🚢", "Martı'nın Kaptanı"]],
  "uc-robot": [["🔧", "Robotlar Uyandı"], ["🐔", "Gıdık'la Tanış"], ["⚡", "Reaktör Teknisyeni"], ["🤝", "Üçlü Takım"], ["☢️", "Krizi Önleyen"]],
  "in-a-space-3": [["🌌", "Yırtık Evren"], ["🚀", "İlk Uçuş"], ["💥", "Kokpit Savaşçısı"], ["🛰️", "Öteki Evrenin Pilotu"], ["⭐", "Evrenler Arası As"]],
  "zaman-saati-2": [["⏳", "Yarıktan Geç"], ["🧩", "İlk Parça"], ["🌗", "Parçalanan Dünyalar"], ["🔁", "Evrenler Arası"], ["🕰️", "Zamanı Birleştiren"]],

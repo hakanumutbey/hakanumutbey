@@ -698,7 +698,7 @@ const server = createServer(async (request, response) => {
     }
     // Yayından kaldırılan oyunlar ("Çok yakında"): sayfa ve indirme ana sayfaya döner.
     const requestPath = request.url.split("?")[0];
-    if (/^\/oyunlar\/(uc-robot|in-a-space-3)(\/|$)/.test(requestPath) || requestPath === "/indir/in-a-space-3.zip") {
+    if (/^\/oyunlar\/(uc-robot|in-a-space-3|denizdeki-yasam)(\/|$)/.test(requestPath) || requestPath === "/indir/in-a-space-3.zip" || /^\/indir\/denizdeki-yasam(-mac|-linux)?\.zip$/.test(requestPath)) {
       response.writeHead(302, { Location: "/#oyunlar" });
       response.end();
       return;
